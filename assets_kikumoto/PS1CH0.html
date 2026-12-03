@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS1CH0 v 1.2 - forevermidi.com</title>
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/forevermidicom/assets/main/assets_ps1ch0/PSYCH0_logo_tr.png">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/forevermidicom/assets/main/assets_ps1ch0/PSYCH0_logo_tr.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00ff66;--g2:#00cc44;--gd:#00ff6633;--gm:#00ff6666;--pk:#cc44ff;--rd:#ff4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;color:var(--g);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;height:100%}
+#titleBar{height:34px;background:var(--g);color:#000;display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700;font-size:13px;flex-shrink:0;user-select:none}
+#titleBar .title{flex:1;display:flex;align-items:center;height:100%}
+#titleBar .title img{height:26px;width:auto;display:block}
+#titleBar a{color:#000;font-size:11px;opacity:.65;text-decoration:none}
+#titleBar a:hover{opacity:1;text-decoration:underline}
+.tb{background:#000;color:var(--g);border:none;padding:4px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.tb:hover{background:#0a1f10}
+#main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;min-width:0;min-height:0;background:#050505;position:relative;overflow:hidden}
+#game{position:absolute;inset:0}
+#fxOut{position:absolute;pointer-events:none;image-rendering:auto;display:none;z-index:5}
+#game canvas{image-rendering:auto!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(100%,calc((100vh - 60px) * 4 / 3))!important;height:auto!important;aspect-ratio:4/3!important;object-fit:fill!important}
+#drawer{width:390px;background:#040604;border-left:1px solid var(--g);overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+#drawer.closed{display:none}
+.box{border:1px solid var(--gd);padding:5px;display:flex;flex-direction:column;gap:4px}
+.box h3{font-size:10px;letter-spacing:.14em;color:var(--g2);font-weight:700}
+.row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.btns button.cmd,.btns label.ctl{width:100%;height:26px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 2px}
+.tr{display:grid;grid-template-columns:82px 1fr 30px;align-items:center;gap:4px}
+.val{font-size:10px;color:var(--g2);text-align:right}
+label.ctl{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--g);border:1px solid #00ff6622;padding:2px 4px;cursor:pointer;white-space:nowrap}
+label.ctl:hover{border-color:var(--gm)}
+.tr label.ctl{pointer-events:none;border-color:transparent}
+.tr label.ctl input{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;margin:0;background:transparent;outline:none;--p:0%;--c:#00ff66}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border:none;background:linear-gradient(90deg,#00ff66 0%,var(--c) var(--p),#0d1f14 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:14px;margin-top:-5px;border:none;border-radius:0;background:var(--c)}
+input[type=range]::-moz-range-track{height:4px;border:none;background:#0d1f14}
+input[type=range]::-moz-range-progress{height:4px;background:linear-gradient(90deg,#00ff66,var(--c))}
+input[type=range]::-moz-range-thumb{width:10px;height:14px;border:none;border-radius:0;background:var(--c)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:12px;height:12px;margin:0;flex-shrink:0;background:#000;border:1px solid var(--g2);border-radius:0;cursor:pointer}
+input[type=checkbox]:checked{background:var(--g);box-shadow:inset 0 0 0 2px #000}
+input[type=file]{display:none}
+input[type=text]{background:#000;color:var(--g);border:1px solid var(--gd);font-family:inherit;font-size:10px;padding:4px;flex:1;min-width:0}
+select{background:#000;color:var(--g);border:1px solid var(--gd);font-family:inherit;font-size:10px;padding:4px;flex:1;min-width:0}
+button.cmd{background:#000;color:var(--g);border:1px solid #00ff6655;font-family:inherit;font-size:10px;font-weight:700;padding:4px 7px;cursor:pointer;white-space:nowrap}
+button.cmd:hover:not(:disabled){border-color:var(--g);background:#001a08}
+button.cmd:disabled{opacity:.35;cursor:default}
+button.cmd.danger{color:var(--pk);border-color:#cc44ff55}
+button.cmd.rec{color:var(--rd);border-color:#ff444455}
+button.cmd.on{background:var(--pk);color:#000;border-color:var(--pk)}
+#statusBar{background:#020302;border-top:1px solid var(--gd);padding:5px 12px;font-size:10px;color:var(--g2);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drop{position:absolute;inset:0;background:rgba(0,255,102,.12);border:3px dashed var(--g);display:none;align-items:center;justify-content:center;font-size:22px;font-weight:700;z-index:40;pointer-events:none}
+#drop.show{display:flex}
+#hello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;z-index:3;pointer-events:none}
+#hello img{width:auto;height:auto;max-width:70%;max-height:55%;object-fit:contain;display:block}
+#hello small{color:var(--g2);font-size:10px}
+#info{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#info.open{display:flex}
+#info .card{background:#020402;border:2px solid var(--g);box-shadow:0 0 40px #00ff6633;max-width:820px;width:100%;max-height:100%;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:16px}
+#info .head{display:flex;align-items:center;justify-content:space-between}
+#info h2{font-size:15px;letter-spacing:.1em}
+#info h4{font-size:11px;letter-spacing:.14em;color:var(--g2);margin-bottom:6px}
+#info p,#info li{font-size:11px;line-height:1.6;color:#9fffc4}
+#info ul{padding-left:16px}
+#info .info-intro{display:flex;flex-direction:column;gap:10px}
+#info .info-intro p{margin:0}
+#info b{color:var(--g)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+kbd{border:1px solid var(--g2);padding:0 5px;font-family:inherit;font-size:10px;color:var(--g)}
+#info .gm{color:var(--pk);font-weight:700}
+#info .ap{color:#ffd24a;font-weight:700}
+.ejs_menu_bar{background:#020302!important;border:1px solid var(--gd)!important;border-radius:0!important;font-family:inherit!important}
+.ejs_menu_button{background:#000!important;color:var(--g)!important;border:1px solid #00ff6655!important;border-radius:0!important;font-family:inherit!important;font-size:10px!important;font-weight:700!important;letter-spacing:.06em}
+.ejs_menu_button:hover{border-color:var(--g)!important;background:#001a08!important}
+.ejs_menu_button svg,.ejs_menu_button svg path{fill:var(--g)!important}
+.ejs_menu_text{color:var(--g)!important;font-family:inherit!important}
+.ejs_popup_container,.ejs_popup_body{background:#040604!important;color:var(--g)!important;border:1px solid var(--g)!important;border-radius:0!important;font-family:inherit!important}
+.ejs_popup_container button,.ejs_popup_container select,.ejs_popup_container input{font-family:inherit!important;border-radius:0!important}
+@media (max-width:900px){#drawer{position:absolute;right:0;top:0;bottom:0;z-index:10;width:min(390px,100%)}.cols{grid-template-columns:1fr}}
+#statusBar,input[type=text]{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.box h3{letter-spacing:.12em;font-weight:700}
+button.cmd,.tb,label.ctl,select{letter-spacing:.03em}  
+.tr:has(#spuOn),.tr:has(#voxOn),.tr:has(#revOn){display:none}  
+#hello img{animation:logoIn 1.8s ease-out both}
+#hello b,#hello small{animation:logoIn 1.4s ease-out 1s both}
+@keyframes logoIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+#drawer{gap:10px;padding:8px}
+.box{border:1px solid #00ff6644;box-shadow:0 0 12px #00ff6622,inset 0 0 10px #00ff6612;padding:7px;background:linear-gradient(180deg,#00ff660a,transparent 40%)}
+.box:hover{border-color:#00ff6677;box-shadow:0 0 16px #00ff6633,inset 0 0 12px #00ff6618}  
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="titleBar">
+    <span class="title"><img src="https://raw.githubusercontent.com/forevermidicom/assets/main/assets_ps1ch0/PSYCH0_logo_tr.png" alt="PS1CH0 v 1.2"></span>
+    <a href="https://forevermidi.com" target="_blank" rel="noopener">forevermidi.com</a>
+    <button class="tb" id="btnInfo">INFO</button>
+    <button class="tb" id="btnPanel">PANEL</button>
+  </div>
+  <div id="main">
+    <div id="stage">
+      <div id="game"></div>
+      <canvas id="fxOut"></canvas>
+      <div id="hello">
+  <img src="https://raw.githubusercontent.com/forevermidicom/assets/main/assets_ps1ch0/PSYCH0_logo_tr.png" alt="PS1CH0">
+  <b>DROP A PS1 DISC IMAGE</b>
+  <small>.chd .pbp .iso .bin .zip - CLICK INFO</small>
+</div>
+      <div id="drop">DROP DISC IMAGE</div>
+    </div>
+    <div id="drawer">
+      <div class="box">
+        <div class="btns">
+          <button class="cmd" id="btnLoad2">LOAD</button>
+          <button class="cmd" id="btnUndo" disabled>UNDO</button>
+          <button class="cmd danger" id="btnRestore">RESTORE</button>
+          <button class="cmd danger" id="btnReset">RESET</button>
+          <button class="cmd rec" id="btnRec">REC</button>
+          <button class="cmd" id="btnStop" disabled>STOP</button>
+          <button class="cmd" id="btnSnap">SNAP</button>
+          <button class="cmd on" id="btnGuard">GUARD ON</button>
+        </div>
+        <input type="checkbox" id="guardOn" checked hidden>
+        <input id="romInput" type="file">
+        <input type="hidden" id="offRam" value="36897">
+        <input type="hidden" id="offVram" value="0">
+      </div>
+
+      <div class="box">
+        <h3>CORRUPTION</h3>
+        <div class="row">
+          <select id="preset">
+            <option value="">- DEFAULT PRESETS -</option>
+            <option value="gentle">Gentle Glitch</option>
+            <option value="pixelrot">Pixel Rot</option>
+            <option value="vramflood">VRAM Flood</option>
+            <option value="acid">Acid Palette</option>
+            <option value="texmelt">Texture Melt</option>
+            <option value="texstorm">Texture Storm</option>
+            <option value="shear">Shear Tear</option>
+            <option value="mirror">Mirror World</option>
+            <option value="invert">Negative Zone</option>
+            <option value="vertspaz">Vertex Spaz</option>
+            <option value="polyshred">Polygon Shred</option>
+            <option value="matrix">Matrix Twist</option>
+            <option value="camera">Camera Warp</option>
+            <option value="otcut">Scene Cutter</option>
+            <option value="geometry">Geometry Wreck</option>
+            <option value="audio">Audio Rot</option>
+            <option value="datarot">Data Rot</option>
+            <option value="codecrash">Code Crash</option>
+            <option value="meltdown">Meltdown</option>
+            <option value="sprstorm">Sprite Storm</option>
+            <option value="sprshred">Sprite Shred</option>
+            <option value="envbreak">Env Break</option>
+            <option value="gpuwreck">GPU Wreck</option>
+            <option value="fbstorm">Framebuffer Storm</option>
+            <option value="fbshear">Framebuffer Shear</option>
+            <option value="blockrot">Block Rot</option>
+            <option value="quake">Memory Quake</option>
+            <option value="voxwarp">Voice Warp</option>
+            <option value="reverbhell">Reverb Hell</option>
+            <option value="soundmelt">Sound Melt</option>
+            <option value="pixelsort">Pixel Sort</option>
+            <option value="sinewave">Sine Wave Rows</option>
+            <option value="bitrot16">Bit Rotation 16</option>
+            <option value="ramshred">RAM Shred</option>
+            <option value="softstatic">Soft Static</option>
+            <option value="paldrift">Palette Drift</option>
+            <option value="chanswap">Channel Swap</option>
+            <option value="xorstorm">XOR Storm</option>
+            <option value="poster">Posterize</option>
+            <option value="tiletrip">Tile Trip</option>
+            <option value="rollrows">Roll Rows</option>
+            <option value="brightburn">Brightness Burn</option>
+            <option value="stripes">Stripe Noise</option>
+            <option value="blitflood">Blit Flood</option>
+            <option value="smeardrag">Smear Drag</option>
+            <option value="ghostecho">Ghost Echo Trail</option>
+            <option value="sortstorm">Sort Storm</option>
+            <option value="wavemelt">Wave Melt</option>
+            <option value="worldflip">World Flip</option>
+            <option value="spaghetti">Spaghetti Verts</option>
+            <option value="zoomwarp">Zoom Warp</option>
+            <option value="uvscramble">UV Scramble</option>
+            <option value="colorriot">Color Riot</option>
+            <option value="spritedrift">Sprite Drift</option>
+            <option value="hudbreak">HUD Breaker</option>
+            <option value="cropwreck">Draw Crop</option>
+            <option value="ghostscene">Ghost Scene</option>
+            <option value="ramstutter">RAM Stutter</option>
+            <option value="opcoderot">Opcode Rot</option>
+            <option value="pitchchaos">Pitch Chaos</option>
+            <option value="echocave">Echo Cave</option>
+            <option value="crunchaudio">Crunch Audio</option>
+            <option value="slowburn">Slow Burn</option>
+            <option value="visualriot">Visual Riot</option>
+            <option value="dreamlogic">Dream Logic</option>
+            <option value="nightmare">Nightmare</option>
+            <option value="grayrot">Gray Rot</option>
+            <option value="stretch">Pixel Stretch</option>
+            <option value="upside">Upside Down</option>
+            <option value="bleedout">Bleed Out</option>
+            <option value="hollow">Hollow</option>
+            <option value="filtercollapse">Filter Collapse</option>
+            <option value="shiftcrush">Shift Crush</option>
+            <option value="nibblecut">Nibble Cut</option>
+            <option value="ghostchoir">Ghost Choir</option>
+            <option value="total">Total Chaos</option>
+          </select>
+        </div>
+        <h3>MY PRESETS</h3>
+        <div class="row">
+          <input type="text" id="upName" placeholder="PRESET NAME">
+        </div>
+        <div class="row">
+          <button class="cmd" id="btnUpSave" style="flex:1">SAVE PRESET</button>
+          <button class="cmd" id="btnUpImp" style="flex:1">LOAD PRESET</button>
+          <input type="file" id="upFile" accept=".json,application/json">
+        </div>
+        <h3>GLITCH MODE</h3>
+<div class="row"><select id="mode">
+  <option value="random">Random</option><option value="mix">Mix (all)</option>
+  <option value="bitflip">Bitflip</option><option value="drift">Drift</option>
+  <option value="cluster">Cluster</option><option value="scramble">Scramble</option>
+  <option value="smear">Smear</option><option value="nibble">Nibble</option>
+  <option value="melt">Melt</option><option value="shear">Shear</option>
+  <option value="chan">Channel Swap</option><option value="xor">XOR</option>
+  <option value="blit">Blit</option><option value="stripe">Stripe</option>
+  <option value="invert">Invert</option><option value="mirror">Mirror</option>
+  <option value="roll">Roll</option><option value="poster">Posterize</option>
+  <option value="tile">Tile</option><option value="bright">Brightness</option>
+  <option value="sort">Sort</option><option value="wave">Wave</option>
+  <option value="rot16">Bit Rotate 16</option><option value="gray">Gray</option>
+  <option value="stretch">Stretch</option><option value="vflip">Vertical Flip</option>
+  <option value="bleed">Bleed</option>
+  <option value="vslice">Column Slice (NEW)</option><option value="pixelate">Pixelate (NEW)</option>
+  <option value="dither">Dither (NEW)</option><option value="ghost">Ghost (NEW)</option>
+  <option value="rgbshift">RGB Shift (NEW)</option>
+  <option value="adfilt">ADPCM Filter</option><option value="adshift">ADPCM Shift</option>
+  <option value="nibcut">Nibble Cut</option>
+</select></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="gfxOn" checked> GFX</label><input type="range" id="gfxAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="palOn" checked> CLUT</label><input type="range" id="palAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="texOn" checked> TEX</label><input type="range" id="texAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="codeOn" checked> CODE</label><input type="range" id="codeAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="dataOn" checked> DATA</label><input type="range" id="dataAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="spuOn" checked> SPU</label><input type="range" id="spuAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="gteOn" checked> GTE</label><input type="range" id="gteAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="mtxOn" checked> MTX</label><input type="range" id="mtxAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="vertOn" checked> VERT</label><input type="range" id="vertAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="primOn" checked> PRIM</label><input type="range" id="primAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="otOn" checked> OT</label><input type="range" id="otAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="sprOn" checked> SPR</label><input type="range" id="sprAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="envOn" checked> ENV</label><input type="range" id="envAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="fbOn" checked> FB</label><input type="range" id="fbAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="blkOn" checked> BLK</label><input type="range" id="blkAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="voxOn" checked> VOX</label><input type="range" id="voxAmt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><label class="ctl"><input type="checkbox" id="revOn" checked> REV</label><input type="range" id="revAmt" min="0" max="100" value="0"><span class="val"></span></div>
+      </div>
+
+      <div class="box">
+        <h3>VISUAL FX</h3>
+        <div class="row">
+          <label class="ctl"><input type="checkbox" id="fxLayer"> FX LAYER</label>
+          <label class="ctl"><input type="checkbox" id="fxTear"> Scan Tear</label>
+          <label class="ctl"><input type="checkbox" id="fxSmear"> Pixel Smear</label>
+          <label class="ctl"><input type="checkbox" id="fxBlock"> Block Noise</label>
+          <label class="ctl"><input type="checkbox" id="fxRgb"> RGB Split</label>
+          <label class="ctl"><input type="checkbox" id="fxBleed"> Color Bleed</label>
+          <label class="ctl"><input type="checkbox" id="fxShake"> Screen Shake</label>
+          <label class="ctl"><input type="checkbox" id="fxFlicker"> Flicker</label>
+          <label class="ctl"><input type="checkbox" id="fxInvert"> Invert</label>
+          <label class="ctl"><input type="checkbox" id="fxPix"> Pixelate</label>
+          <label class="ctl"><input type="checkbox" id="fxGhost"> Ghost Trail</label>
+          <label class="ctl"><input type="checkbox" id="fxSlice"> Slice Jitter</label>
+          <label class="ctl"><input type="checkbox" id="fxScan"> Scanlines</label>
+        </div>
+        <div class="tr"><span class="val" style="text-align:left">AMOUNT</span><input type="range" id="fxAmt" min="0" max="100" value="0"><span class="val"></span></div>
+      </div>
+
+      <div class="box">
+        <h3>AUDIO</h3>
+        <div class="row">
+          <label class="ctl"><input type="checkbox" id="audEnable"> FX ON</label>
+          <select id="audMode">
+            <option value="" selected>- DEFAULT PRESETS -</option>
+            <option value="mix">Glitch Mix</option>
+            <option value="crush">Bitcrush</option>
+            <option value="down">Downsample</option>
+            <option value="noise">Noise Inject</option>
+            <option value="stutter">Stutter</option>
+            <option value="echo">Echo</option>
+            <option value="warble">Pitch Warp</option>
+            <option value="dropout">Dropout</option>
+            <option value="hold">Sample Hold</option>
+            <option value="fold">Foldback</option>
+            <option value="ring">Ring Mod</option>
+            <option value="shuffle">Chunk Shuffle</option>
+          </select>
+        </div>
+        <div class="tr"><span class="val" style="text-align:left">AMOUNT</span><input type="range" id="audInt" min="0" max="100" value="0"><span class="val"></span></div>
+        <div class="tr"><span class="val" style="text-align:left">VOLUME</span><input type="range" id="vol" min="0" max="100" value="100"><span class="val"></span></div>
+      </div>
+    </div>
+  </div>
+  <div id="statusBar">&gt; DROP A PS1 DISC IMAGE TO START</div>
+</div>
+
+<div id="info">
+  <div class="card">
+    <div class="head"><h2>PS1CH0 v 1.2 - INFO</h2><button class="tb" id="btnCloseInfo" style="background:var(--g);color:#000">CLOSE (Esc)</button></div>
+    <div class="info-intro">
+      <p>PS1CH0 is a web app that emulates and corrupts PS1 ISOs, turning classic PlayStation games into unstable, glitching artwork and experience in real time.</p>
+      <p>You can extract the ISO from a PS1 CD using free tools available online, or the dd command (macOS, Linux). PS1CH0 uses EmulatorJS, libretro (PCSX ReARMed) and FFmpeg (ffmpeg.wasm) to emulate the PS1 in a web environment. PS1CH0 is an independent free glitch art tool.</p>
+    </div>
+    <div>
+      <h4>README v 1.2</h4>
+      <h4>Notes:</h4>
+      <ul>
+        <li>"PS1CH0" can get very flashy and noisy, use with caution!</li>
+        <li>You use "PS1CH0" at your own risk.</li>
+        <li>"PS1CH0" is meant to be used on desktops.</li>
+        <li>Bring your own ISO: extract it only from discs you own.</li>
+      </ul>
+      <h4>Changelogs:</h4>
+      <ul>
+        <li>Ver 1.2 bug fixes, UI updated, new corrupting parameters added, new presets added 10/15/2026.</li>
+        <li>Ver 1.1 bug fixes, UI updated, new presets added 10/6/2026.</li>
+        <li>Ver 1.0 released 10/3/2026.</li>
+      </ul>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>PAD KEYS</h4>
+        <ul>
+         <li><b>D-PAD</b> - <kbd>Up</kbd> <kbd>Down</kbd> <kbd>Left</kbd> <kbd>Right</kbd> (arrow keys)</li>
+<li><b>CROSS (X)</b> - <kbd>Z</kbd> &nbsp; <b>CIRCLE (O)</b> - <kbd>X</kbd></li>
+<li><b>SQUARE</b> - <kbd>A</kbd> &nbsp; <b>TRIANGLE</b> - <kbd>S</kbd></li>
+<li><b>L1</b> - <kbd>Q</kbd> &nbsp; <b>R1</b> - <kbd>W</kbd></li>
+<li><b>L2</b> - <kbd>E</kbd> &nbsp; <b>R2</b> - <kbd>R</kbd></li>
+<li><b>L3</b> - <kbd>C</kbd> &nbsp; <b>R3</b> - <kbd>V</kbd></li>
+<li><b>START</b> - <kbd>Enter</kbd> &nbsp; <b>SELECT</b> - <kbd>Shift</kbd></li>
+<li>If you rebind keys in the emulator (gear icon - Control Settings), PS1CH0 follows your bindings instead of the ones above.</li>
+          <li>Before the emulator reports its bindings, the fallback is arrows, <kbd>Z X A S</kbd>, <kbd>Q W E R</kbd>, <kbd>Enter</kbd>, <kbd>Shift</kbd>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>HOTKEYS</h4>
+        <ul>
+          <li><kbd>4</kbd> restore - <kbd>5</kbd> panel</li>
+          <li><kbd>6</kbd> info - <kbd>7</kbd> undo</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h4>HOW IT WORKS</h4>
+      <ul>
+        <li>Drop a disc (.chd .pbp .iso .bin .zip). Move any slider and it corrupts at once, and keeps going at that value until you change it or press RESET.</li>
+        <li><b>DEFAULT PRESETS</b> - the first dropdown. Picking one first undoes all corruption from the previous setup, then sets its sliders and zeroes the others.</li>
+        <li><b>SAVE PRESET</b> - type a name and press it. A .json file with all your sliders is saved to your Downloads folder.</li>
+        <li><b>LOAD PRESET</b> - pick a saved .json from your Downloads folder and it is applied at once. You can also drag the .json onto the page.</li>
+        <li><b>UNDO</b> goes back one of your actions. Game and sliders return as they were.</li>
+        <li><b>RESTORE</b> goes back to the last clean moment before the corruption. Sliders stay.</li>
+        <li><b>RESET</b> reboots the disc and zeroes all sliders.</li>
+        <li><b>LOAD</b> opens another disc (the page reloads).</li>
+        <li><b>REC / SNAP</b> save an MP4 / PNG with FX and audio.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>TARGETS (REAL MEMORY WRITES)</h4>
+      <ul>
+        <li><b>GFX CLUT TEX FB</b> - VRAM: anywhere, palettes, textures only, screen only.</li>
+        <li><b>CODE DATA BLK</b> - main RAM: instructions, bytes, block copy/swap/fill.</li>
+        <li><b>GTE MTX VERT</b> - 3D: camera registers, object matrices, vertex arrays.</li>
+        <li><b>PRIM OT</b> - GPU polygons and the ordering table.</li>
+        <li><b>SPR ENV</b> - GPU sprites, and draw-area/texture-page settings.</li>
+        <li><b>SPU VOX REV</b> - sound RAM, voices, reverb.</li>
+        <li><b>AUDIO</b> - live sound effects on top.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>GUARD</h4>
+      <p>If the screen goes blank or the game freezes, GUARD rolls back to a stable state and softens the risky targets for a while. It never moves your sliders. If the emulator itself crashes, the page reloads the disc and puts the game back at the last clean moment. Press the GUARD button to switch it on or off.</p>
+    </div>
+    <div>
+      <h4>CREDITS</h4>
+      <p>PS1CH0 uses <b>EmulatorJS</b>, <b>libretro</b> (PCSX ReARMed) and <b>FFmpeg</b> (ffmpeg.wasm) to emulate the PS1 in a web environment. PS1CH0 is an independent free tool.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const _gc = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+  if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+    attrs = Object.assign({}, attrs, {preserveDrawingBuffer: true});
+  }
+  return _gc.call(this, type, attrs);
+};
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const chance = p => Math.random() < p;
+const CDN = 'https://cdn.emulatorjs.org/stable/data/';
+const MODES = ['random','bitflip','drift','cluster','scramble','smear','nibble','melt'];
+const RAM_SIZE = 0x200000, VRAM_SIZE = 0x100000;
+const GMODES = ['random','bitflip','drift','cluster','scramble','smear','nibble','melt','shear','chan','xor','blit','stripe','invert','mirror','roll','poster','tile','bright','sort','wave','rot16','gray','stretch','vflip','bleed','vslice','pixelate','dither','ghost','rgbshift'];
+const pickG = m => m === 'mix' ? GMODES[rnd(GMODES.length)] : m;
+const CODE_LO = 0x10000, CODE_HI = 0x100000, DATA_LO = 0x100000, DATA_HI = 0x1F0000;
+
+const el = {};
+['mode','gfxOn','gfxAmt','palOn','palAmt','texOn','texAmt','codeOn','codeAmt','dataOn','dataAmt','spuOn','spuAmt','gteOn','gteAmt','mtxOn','mtxAmt','vertOn','vertAmt','primOn','primAmt','otOn','otAmt','sprOn','sprAmt','envOn','envAmt','fbOn','fbAmt','blkOn','blkAmt','voxOn','voxAmt','revOn','revAmt','audEnable','audMode','audInt','vol','guardOn','fxLayer','fxTear','fxSmear','fxBlock','fxRgb','fxBleed','fxShake','fxFlicker','fxInvert','fxPix','fxGhost','fxSlice','fxScan','fxAmt','offRam','offVram','btnRec','btnStop','btnSnap','btnRestore','btnLoad2','btnReset','btnInfo','btnPanel','btnCloseInfo','romInput','drawer','stage','statusBar','info','drop','hello','preset','btnUndo','btnGuard','upName','btnUpSave','btnUpImp','upFile'].forEach(id => el[id] = $(id));
+
+const out = $('fxOut'), oc = out.getContext('2d', {willReadFrequently: true});
+const mk = () => document.createElement('canvas');
+const sn = mk(), sc = sn.getContext('2d');
+const ch = mk(), cc = ch.getContext('2d');
+const gh = mk(), gc = gh.getContext('2d');
+const rc = mk(), rctx = rc.getContext('2d', {alpha: false});
+const sm = mk(), smc = sm.getContext('2d', {willReadFrequently: true});
+sm.width = 32; sm.height = 24;
+rctx.imageSmoothingEnabled = false;
+
+document.querySelectorAll('input[type=range]').forEach(r => {
+  const v = r.nextElementSibling;
+  if (v && v.classList.contains('val')) {
+    const u = () => { v.textContent = r.value; };
+    r.addEventListener('input', u);
+    u();
+  }
+});
+const tintRange = r => {
+  if (r.dataset.k === r.value) return;
+  r.dataset.k = r.value;
+  const k = clamp((r.value - r.min) / (r.max - r.min), 0, 1);
+  r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+  r.style.setProperty('--c', 'rgb(' + Math.round(k * 204) + ',' + Math.round(255 - k * 187) + ',' + Math.round(102 + k * 153) + ')');
+};
+const tintable = Array.from(document.querySelectorAll('input[type=range]'));
+tintable.forEach(r => { r.addEventListener('input', () => tintRange(r)); tintRange(r); });
+setInterval(() => tintable.forEach(tintRange), 60);
+
+let emu = null, gm = null, running = false, started = false, romName = '';
+let clean = null, snap = null, dirty = false, burstRun = 0, sinceRisk = 0, sinceCommit = 0, staticTicks = 0, uniTicks = 0, lastHash = 0, seenVideo = false;
+let ticks = 0, rollbacks = 0, fpsCount = 0, fps = 0, lastMsg = 'READY', chaos = false, chaosTick = 0;
+let W = 0, H = 0, rec = null, recChunks = [];
+let curFile = null, resumeState = null, wantResume = false, lastSave = 0, crashed = false;
+let spuOff = 0, snapped = false, placeN = 0, snapReq = false;
+
+const AMODES = ['crush','down','noise','stutter','echo','warble','dropout','hold','fold','ring','shuffle'];
+const HN = 16384, HM = HN - 1;
+const histL = new Float32Array(HN), histR = new Float32Array(HN);
+let aCtx = null, aIn = null, aNode = null, aOut = null, aVol = null, aDest = null, aRouted = false;
+let audHit = 0, mixMode = 'crush', mixLeft = 0, histPos = 0, dsCount = 0, dsL = 0, dsR = 0;
+let stutLeft = 0, stutLen = 0, stutStart = 0, stutIdx = 0, warbLag = 2048, warbPhase = 0;
+let gapLeft = 0, holdL = 0, holdR = 0, ringPhase = 0;
+const nativeConnect = AudioNode.prototype.connect;
+
+function processAudio(e) {
+  const iL = e.inputBuffer.getChannelData(0), iR = e.inputBuffer.getChannelData(1);
+  const oL = e.outputBuffer.getChannelData(0), oR = e.outputBuffer.getChannelData(1);
+  const n = iL.length, k = el.audInt.value / 100;
+  let mode = el.audMode.value;
+  if (mode === 'mix') {
+    if (--mixLeft <= 0) { mixMode = AMODES[rnd(AMODES.length)]; mixLeft = 3 + rnd(30); }
+    mode = mixMode;
+  }
+  if (audHit > 0) audHit--;
+  for (let i = 0; i < n; i++) {
+    let l = iL[i], r = iR[i];
+    histL[histPos] = l; histR[histPos] = r;
+    switch (mode) {
+      case 'crush': {
+        const steps = Math.pow(2, Math.max(2, Math.round(12 - k * 10)));
+        l = Math.round(l * steps) / steps;
+        r = Math.round(r * steps) / steps;
+        break;
+      }
+      case 'down': {
+        const div = 1 + Math.floor(k * 24);
+        if (dsCount++ % div === 0) { dsL = l; dsR = r; }
+        l = dsL; r = dsR;
+        break;
+      }
+      case 'noise':
+        l += (Math.random() * 2 - 1) * k * 0.5;
+        r += (Math.random() * 2 - 1) * k * 0.5;
+        break;
+      case 'stutter':
+        if (stutLeft <= 0 && chance(k * 0.0008)) {
+          stutLen = 64 + rnd(2048);
+          stutStart = (histPos - stutLen + HN) & HM;
+          stutIdx = 0;
+          stutLeft = stutLen * (2 + rnd(6));
+        }
+        if (stutLeft > 0) {
+          const p = (stutStart + stutIdx) & HM;
+          l = histL[p]; r = histR[p];
+          stutIdx = (stutIdx + 1) % stutLen;
+          stutLeft--;
+        }
+        break;
+      case 'echo': {
+        const d = 2000 + Math.floor(k * 10000), p = (histPos - d + HN) & HM;
+        l = l * 0.7 + histL[p] * 0.5;
+        r = r * 0.7 + histR[p] * 0.5;
+        break;
+      }
+      case 'warble': {
+        warbPhase += 0.0004 + k * 0.002;
+        warbLag = clamp(warbLag + (1 - (1 + Math.sin(warbPhase * 60) * k * 0.7)), 32, 9000);
+        const p = (histPos - Math.floor(warbLag) + HN * 2) & HM;
+        l = histL[p]; r = histR[p];
+        break;
+      }
+      case 'dropout':
+        if (gapLeft <= 0 && chance(k * 0.0006)) gapLeft = 200 + rnd(3000);
+        if (gapLeft > 0) { l = 0; r = 0; gapLeft--; }
+        break;
+      case 'hold':
+        if (gapLeft <= 0 && chance(k * 0.0006)) { gapLeft = 100 + rnd(2000); holdL = l; holdR = r; }
+        if (gapLeft > 0) { l = holdL; r = holdR; gapLeft--; }
+        break;
+      case 'fold': {
+        const g = 1 + k * 12;
+        l = Math.sin(l * g * 1.5);
+        r = Math.sin(r * g * 1.5);
+        break;
+      }
+      case 'ring': {
+        const s = Math.sin(ringPhase);
+        ringPhase += 0.05 + k * 0.9;
+        if (ringPhase > 6.2832) ringPhase -= 6.2832;
+        l *= s; r *= s;
+        break;
+      }
+    }
+    histPos = (histPos + 1) & HM;
+    oL[i] = clamp(l, -1, 1);
+    oR[i] = clamp(r, -1, 1);
+  }
+  if (mode === 'shuffle') {
+    const cnt = 1 + Math.floor(k * 6);
+    for (let j = 0; j < cnt; j++) {
+      const c = 32 + rnd(224), a = rnd(n - c), b = rnd(n - c);
+      for (let q = 0; q < c; q++) {
+        const tl = oL[a + q], tr = oR[a + q];
+        oL[a + q] = oL[b + q]; oR[a + q] = oR[b + q];
+        oL[b + q] = tl; oR[b + q] = tr;
+      }
+    }
+  }
+}
+
+function wantAudio() {
+  return el.audEnable.checked && el.audMode.value !== '' && +el.audInt.value > 0;
+}
+function routeAudio() {
+  if (!aCtx) return;
+  const want = wantAudio();
+  if (want === aRouted) return;
+  aRouted = want;
+  aIn.disconnect();
+  aNode.disconnect();
+  if (want) { nativeConnect.call(aIn, aNode); nativeConnect.call(aNode, aOut); }
+  else nativeConnect.call(aIn, aOut);
+}
+function buildAudio(ctx) {
+  aCtx = ctx;
+  aIn = ctx.createGain();
+  aOut = ctx.createGain();
+  aVol = ctx.createGain();
+  aVol.gain.value = el.vol.value / 100;
+  aNode = ctx.createScriptProcessor(1024, 2, 2);
+  aDest = ctx.createMediaStreamDestination();
+  aNode.onaudioprocess = processAudio;
+  nativeConnect.call(aIn, aOut);
+  nativeConnect.call(aOut, aVol);
+  nativeConnect.call(aVol, ctx.destination);
+  nativeConnect.call(aOut, aDest);
+  aTap = ctx.createScriptProcessor(2048, 2, 2);
+  aTap.onaudioprocess = wcAudio;
+  const zg = ctx.createGain();
+  zg.gain.value = 0;
+  nativeConnect.call(aOut, aTap);
+  nativeConnect.call(aTap, zg);
+  nativeConnect.call(zg, ctx.destination);
+}
+AudioNode.prototype.connect = function (d, ...r) {
+  try {
+    if (d instanceof AudioDestinationNode && this !== aOut && (!aCtx || d.context === aCtx)) {
+      if (!aCtx) buildAudio(d.context);
+      return nativeConnect.call(this, aIn, ...r);
+    }
+  } catch (e) { aCtx = null; }
+  return nativeConnect.call(this, d, ...r);
+};
+
+window.addEventListener('error', e => {
+  const m = String(e.message || '');
+  if ((window.WebAssembly && e.error instanceof WebAssembly.RuntimeError) || /table index|out of bounds|unreachable|memory access/i.test(m)) {
+    fatal('CORE CRASHED - RECOVERING FROM LAST GOOD STATE...');
+  }
+});
+function crashReload() {
+  if (crashed) return;
+  crashed = true;
+  let n = 0;
+  try { n = +sessionStorage.getItem('ps1cho_cr') || 0; sessionStorage.setItem('ps1cho_cr', n + 1); } catch (e) {}
+  if (!curFile) { location.reload(); return; }
+  stashDisc(curFile, n < 2).then(() => location.reload()).catch(() => { lastMsg = 'CRASH - RELOAD THE PAGE MANUALLY'; });
+}
+function fatal(msg) {
+  running = false;
+  chaos = false;
+  lastMsg = msg;
+  crashReload();
+}
+async function putResume(name, s) {
+  try {
+    const db = await discDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('disc', 'readwrite');
+      tx.objectStore('disc').put({name, s}, 'resume');
+      tx.oncomplete = res;
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+    db.close();
+  } catch (e) {}
+}
+async function getResume(name) {
+  try {
+    const db = await discDB();
+    const r = await new Promise((res, rej) => {
+      const g = db.transaction('disc').objectStore('disc').get('resume');
+      g.onsuccess = () => res(g.result);
+      g.onerror = () => rej(g.error);
+    });
+    db.close();
+    return r && r.name === name ? r.s : null;
+  } catch (e) { return null; }
+}
+function loadFile(file) {
+  if (started) { swapDisc(file); return; }
+  started = true;
+  romName = file.name;
+  curFile = file;
+  el.hello.style.display = 'none';
+  lastMsg = 'BOOTING ' + file.name;
+  window.EJS_player = '#game';
+  window.EJS_core = 'psx';
+  window.EJS_pathtodata = CDN;
+  window.EJS_gameUrl = file;
+  window.EJS_gameName = file.name.replace(/\.[^.]+$/, '');
+  window.EJS_startOnLoaded = true;
+  window.EJS_color = '#00ff66';
+  window.EJS_backgroundColor = '#050505';
+  window.EJS_Buttons = {playPause: true, restart: true, mute: true, volume: true, settings: true, fullscreen: true, saveState: false, loadState: false, quickSave: false, quickLoad: false, screenRecord: false, screenshot: false, cheat: false, netplay: false, cacheManager: false, exitEmulation: false, saveSavFiles: false, loadSavFiles: false, diskButton: false, contextMenuButton: false};
+  window.EJS_onGameStart = onStart;
+  const s = document.createElement('script');
+  s.src = CDN + 'loader.js';
+  window.addEventListener('error', e => { if (!running) lastMsg = 'ERR: ' + e.message; });
+  window.addEventListener('unhandledrejection', e => { if (!running) lastMsg = 'ERR: ' + ((e.reason && e.reason.message) || e.reason); });
+  const poll = setInterval(() => {
+    if (running) { clearInterval(poll); return; }
+    const t = (document.getElementById('game').innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    lastMsg = (window.EJS_emulator ? 'EJS INIT - ' : 'WAITING - ') + t;
+  }, 500);
+  s.onload = () => { lastMsg = 'LOADER OK'; };
+  s.onerror = () => { lastMsg = 'LOADER FAILED'; started = false; el.hello.style.display = 'flex'; };
+  document.body.appendChild(s);
+  setTimeout(() => { if (!running) lastMsg = 'NO START AFTER 30 S - OPEN CONSOLE (F12)'; }, 30000);
+}
+
+function onStart() {
+  emu = window.EJS_emulator;
+  gm = emu && emu.gameManager;
+  if (!gm) { lastMsg = 'NO GAME MANAGER'; return; }
+  dirty = false; snap = null; clean = null; ticks = 0; guardUntil = 0; audHit = 0; gapLeft = 0; stutLeft = 0;
+  undoStack.length = 0; el.btnUndo.disabled = true;
+  link.ok = false; link.gte = -1; vc.t = -1e9; pc.t = -1e9; mc.t = -1e9; spc.t = -1e9; evc.t = -1e9;
+  staticTicks = 0; uniTicks = 0; lastHash = 0; seenVideo = false;
+  running = true;
+  lastMsg = 'RUNNING';
+}
+
+const readState = () => { const s = gm.getState(); return s instanceof Uint8Array ? s : new Uint8Array(s); };
+
+function revive() {
+  try { gm.toggleMainLoop(1); } catch (err) {}
+  try { if (emu.paused) emu.paused = false; } catch (err) {}
+  try { if (aCtx && aCtx.state === 'suspended') aCtx.resume().catch(() => {}); } catch (err) {}
+}
+function resetWatch() {
+  audHit = 0; gapLeft = 0; stutLeft = 0; burstRun++; undoWatch = 0;
+  quietUntil = ticks + 90; pend = null;
+  vc.t = -1e9; pc.t = -1e9; mc.t = -1e9; spc.t = -1e9; evc.t = -1e9;
+  sinceRisk = 0; sinceCommit = 0; staticTicks = 0; uniTicks = 0; lastHash = 0;
+  Object.keys(jr).forEach(k => { jr[k].length = 0; });
+  Object.values(vj).forEach(s => { s.mask.fill(0); s.n = 0; });
+  spj.clear();
+}
+const isHung = () => seenVideo && (uniTicks > 120 || (dirty && staticTicks > 300));
+function rescue() {
+  const s = snap || clean || (undoStack.length ? undoStack[undoStack.length - 1].s : null);
+  if (!s || !gm) return false;
+  try { gm.loadState(s); } catch (err) { return false; }
+  revive(); resetWatch();
+  return true;
+}
+
+function findVram(st, ram) {
+  const dv = new DataView(st.buffer, st.byteOffset, st.byteLength);
+  const lo = ram + RAM_SIZE, hi = st.length - VRAM_SIZE - 1040;
+  for (let o = lo; o < hi; o++) {
+    if (dv.getUint32(o, true) === 1) {
+      const s = dv.getUint32(o + 4, true) >>> 24;
+      if (s === 0x14 || s === 0x15 || s === 0x1C || s === 0x1D) return o + 1032;
+    }
+  }
+  return -1;
+}
+
+function offsets(st) {
+  const R = +el.offRam.value;
+  if (R < 0 || st.length < R + RAM_SIZE) { lastMsg = 'BAD RAM OFFSET - STATE ' + st.length; return null; }
+  let V = +el.offVram.value;
+  if (!V) {
+    V = findVram(st, R);
+    if (V < 0) return {R, V: -1};
+    el.offVram.value = V;
+  }
+  if (V + VRAM_SIZE > st.length) return {R, V: -1};
+  return {R, V};
+}
+
+function mutateByte(mode, old) {
+  switch (mode) {
+    case 'bitflip': return old ^ (1 << rnd(8));
+    case 'drift': return (old + rnd(9) - 4) & 255;
+    case 'nibble': return chance(0.5) ? (old & 0xF0) | rnd(16) : (old & 0x0F) | (rnd(16) << 4);
+    case 'melt': return ((old << 1) | (old >> 7)) & 255;
+    case 'invert': return ~old & 255;
+    case 'adfilt': return (old & 0x0F) | (rnd(5) << 4);
+    case 'adshift': return (old & 0xF0) | rnd(13);
+    case 'nibcut': return old & 0xF0;
+    default: return rnd(256);
+  }
+}
+const pickMode = m => m === 'mix' ? MODES[rnd(MODES.length)] : m;
+const jr = {};
+['code','data','blk','pal','mtx','vert','prim','ot','spr','env'].forEach(k => jr[k] = []);
+const JMAX = 30000;
+function jrec(t, rel, mem, abs, n) {
+  const j = jr[t];
+  if (j.length < JMAX) j.push([rel, mem.slice(abs, abs + n)]);
+}
+const vj = {};
+['gfx','tex','fb'].forEach(k => vj[k] = {buf: null, mask: new Uint8Array(2048), n: 0});
+const spj = new Map();
+function vsave(vs, mem, V, y, h, bx, bn) {
+  const x0 = Math.max(0, bx), x1 = Math.min(2048, bx + bn), y0 = Math.max(0, y), y1 = Math.min(512, y + h);
+  if (x1 <= x0 || y1 <= y0) return;
+  if (!vs.buf) vs.buf = new Uint8Array(VRAM_SIZE);
+  for (let ty = y0 >> 3; ty <= (y1 - 1) >> 3; ty++) for (let tx = x0 >> 6; tx <= (x1 - 1) >> 6; tx++) {
+    const k = ty * 32 + tx;
+    if (vs.mask[k]) continue;
+    vs.mask[k] = 1;
+    vs.n++;
+    for (let r = 0; r < 8; r++) { const o = (ty * 8 + r) * 2048 + tx * 64; vs.buf.set(mem.subarray(V + o, V + o + 64), o); }
+  }
+}
+function vheal(vs, mem, V, f) {
+  if (!vs.buf) return;
+  for (let k = 0; k < 2048; k++) {
+    if (!vs.mask[k] || (f < 1 && Math.random() > f)) continue;
+    vs.mask[k] = 0;
+    vs.n--;
+    const ty = k >> 5, tx = k & 31;
+    for (let r = 0; r < 8; r++) { const o = (ty * 8 + r) * 2048 + tx * 64; mem.set(vs.buf.subarray(o, o + 64), V + o); }
+  }
+}
+function spsave(st, S, b) {
+  const k = (b - S) >> 4;
+  if (!spj.has(k)) spj.set(k, st.slice(b, b + 16));
+}
+function jv(dv, t) {
+  const j = jr[t];
+  const rec = (o, n) => {
+    if (j.length >= JMAX) return;
+    const b = new Uint8Array(n);
+    for (let i = 0; i < n; i++) b[i] = dv.getUint8(o + i);
+    j.push([o, b]);
+  };
+  return {
+    getInt16: dv.getInt16.bind(dv), getUint16: dv.getUint16.bind(dv),
+    getInt32: dv.getInt32.bind(dv), getUint32: dv.getUint32.bind(dv),
+    setInt16: (o, v, l) => { rec(o, 2); dv.setInt16(o, v, l); },
+    setUint16: (o, v, l) => { rec(o, 2); dv.setUint16(o, v, l); },
+    setInt32: (o, v, l) => { rec(o, 4); dv.setInt32(o, v, l); },
+    setUint32: (o, v, l) => { rec(o, 4); dv.setUint32(o, v, l); }
+  };
+}
+
+function corruptGFX(st, V, mode, amt, reg, jt) {
+  const n = Math.min(24, 1 + Math.floor(amt * amt * 40)), X0 = reg ? reg.x : 0, XW = reg ? reg.w : 1024, vs = jt ? vj[jt] : null;
+  for (let i = 0; i < n; i++) {
+    const m = pickG(mode), w = 4 + rnd(60), h = 2 + rnd(46), x = X0 + rnd(XW - w), y = rnd(512 - h);
+    const rb = V + y * 2048 + x * 2, len = w * 2;
+    if (vs) vsave(vs, st, V, y, h, m === 'shear' ? x * 2 - 8 * h : x * 2, m === 'shear' ? len + 16 * h : m === 'blit' ? Math.min(len * 4, 2048 - x * 2) : len);
+    if (m === 'cluster') {
+      const v = rnd(256);
+      for (let r = 0; r < h; r++) st.fill(v, rb + r * 2048, rb + r * 2048 + len);
+    } else if (m === 'scramble') {
+      const b2 = V + rnd(512 - h) * 2048 + rnd(1024 - w) * 2;
+      if (vs) vsave(vs, st, V, (b2 - V) >> 11, h, (b2 - V) & 2047, len);
+      for (let r = 0; r < h; r++) {
+        const a = st.slice(rb + r * 2048, rb + r * 2048 + len);
+        st.copyWithin(rb + r * 2048, b2 + r * 2048, b2 + r * 2048 + len);
+        st.set(a, b2 + r * 2048);
+      }
+    } else if (m === 'blit') {
+      const l2 = Math.min(len * 4, 2048 - x * 2), b2 = V + rnd(512 - h) * 2048 + rnd(1024 - (l2 >> 1)) * 2;
+      for (let r = 0; r < h; r++) st.copyWithin(rb + r * 2048, b2 + r * 2048, b2 + r * 2048 + l2);
+    } else if (m === 'shear') {
+      const s = (rnd(9) - 4) * 2;
+      for (let r = 0; r < h; r++) {
+        const o = x * 2 + r * s;
+        if (o >= 0 && o + len <= 2048) st.copyWithin(V + (y + r) * 2048 + o, rb + r * 2048, rb + r * 2048 + len);
+      }
+    } else if (m === 'chan') {
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) {
+        const p = rb + r * 2048 + k * 2, v = st[p] | (st[p + 1] << 8);
+        const nv = (v & 0x8000) | ((v & 31) << 10) | ((v >> 5) & 31) | (((v >> 10) & 31) << 5);
+        st[p] = nv & 255; st[p + 1] = nv >> 8;
+      }
+    } else if (m === 'xor') {
+      const lo = rnd(256), hi = rnd(128);
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) { const p = rb + r * 2048 + k * 2; st[p] ^= lo; st[p + 1] ^= hi; }
+    } else if (m === 'stripe') {
+      const pl = 2 + rnd(5), pat = Array.from({length: pl}, () => rnd(256));
+      for (let r = 0; r < h; r++) for (let k = 0; k < len; k++) st[rb + r * 2048 + k] = pat[k % pl];
+    } else if (m === 'invert') {
+      for (let r = 0; r < h; r++) for (let k = 0; k < len; k++) st[rb + r * 2048 + k] ^= 0xFF;
+    } else if (m === 'mirror') {
+      for (let r = 0; r < h; r++) for (let k = 0; k < (w >> 1); k++) {
+        const p = rb + r * 2048 + k * 2, q = rb + r * 2048 + (w - 1 - k) * 2, a = st[p], b = st[p + 1];
+        st[p] = st[q]; st[p + 1] = st[q + 1]; st[q] = a; st[q + 1] = b;
+      }
+    } else if (m === 'roll') {
+      const s = 1 + rnd(5);
+      for (let r = 0; r < h; r++) {
+        const p = rb + r * 2048, sh = ((r * s) % w) * 2, a = st.slice(p, p + len);
+        st.set(a.subarray(sh), p);
+        st.set(a.subarray(0, sh), p + len - sh);
+      }
+    } else if (m === 'poster') {
+      const mk2 = [0xE0, 0xF0, 0xC0, 0xF8][rnd(4)];
+      for (let r = 0; r < h; r++) for (let k = 0; k < len; k++) st[rb + r * 2048 + k] &= mk2 | (k & 1 ? 0x80 : 0);
+    } else if (m === 'tile') {
+      const tw = (2 + rnd(6)) * 2;
+      for (let r = 0; r < h; r++) {
+        const p = rb + r * 2048;
+        for (let k = tw; k < len; k += tw) st.copyWithin(p + k, p, p + Math.min(tw, len - k));
+      }
+    } else if (m === 'bright') {
+      const d = rnd(21) - 10;
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) {
+        const p = rb + r * 2048 + k * 2, v = st[p] | (st[p + 1] << 8);
+        if (!v) continue;
+        const nv = (v & 0x8000) | (clamp((v & 31) + d, 0, 31)) | (clamp(((v >> 5) & 31) + d, 0, 31) << 5) | (clamp(((v >> 10) & 31) + d, 0, 31) << 10);
+        st[p] = nv & 255; st[p + 1] = nv >> 8;
+      }
+    } else if (m === 'sort') {
+      for (let r = 0; r < h; r++) {
+        const p = rb + r * 2048, row = new Uint16Array(w);
+        for (let k = 0; k < w; k++) row[k] = st[p + k * 2] | (st[p + k * 2 + 1] << 8);
+        row.sort();
+        for (let k = 0; k < w; k++) { st[p + k * 2] = row[k] & 255; st[p + k * 2 + 1] = row[k] >> 8; }
+      }
+    } else if (m === 'wave') {
+      const amp = 2 + rnd(10), fr = 0.15 + Math.random() * 0.5, ph = Math.random() * 6.28;
+      for (let r = 0; r < h; r++) {
+        const p = rb + r * 2048, sh = Math.round(Math.sin(r * fr + ph) * amp), a = st.slice(p, p + len);
+        for (let k = 0; k < w; k++) { const s = ((k + sh) % w + w) % w; st[p + k * 2] = a[s * 2]; st[p + k * 2 + 1] = a[s * 2 + 1]; }
+      }
+    } else if (m === 'rot16') {
+      const b = 1 + rnd(15);
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) {
+        const p = rb + r * 2048 + k * 2, v = st[p] | (st[p + 1] << 8), nv = ((v << b) | (v >> (16 - b))) & 0xFFFF;
+        st[p] = nv & 255; st[p + 1] = nv >> 8;
+      }
+    } else if (m === 'gray') {
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) {
+        const p = rb + r * 2048 + k * 2, v = st[p] | (st[p + 1] << 8);
+        if (!v) continue;
+        const l = Math.round(((v & 31) + ((v >> 5) & 31) + ((v >> 10) & 31)) / 3);
+        const nv = (v & 0x8000) | l | (l << 5) | (l << 10);
+        st[p] = nv & 255; st[p + 1] = nv >> 8;
+      }
+    } else if (m === 'stretch') {
+      for (let r = 0; r < h; r++) {
+        const p = rb + r * 2048, a = st.slice(p, p + len);
+        for (let k = 0; k < w; k++) { const s = k >> 1; st[p + k * 2] = a[s * 2]; st[p + k * 2 + 1] = a[s * 2 + 1]; }
+      }
+    } else if (m === 'vflip') {
+      for (let r = 0; r < (h >> 1); r++) {
+        const p = rb + r * 2048, q = rb + (h - 1 - r) * 2048, a = st.slice(p, p + len);
+        st.copyWithin(p, q, q + len);
+        st.set(a, q);
+      }
+    } else if (m === 'bleed') {
+      for (let r = 0; r < h; r++) {
+        let pv = 0;
+        for (let k = 0; k < w; k++) {
+          const p = rb + r * 2048 + k * 2, v = st[p] | (st[p + 1] << 8);
+          const nv = (v & 0x8000) | (((v & 31) + (pv & 31)) >> 1) | ((((v >> 5) & 31) + ((pv >> 5) & 31)) >> 1 << 5) | ((((v >> 10) & 31) + ((pv >> 10) & 31)) >> 1 << 10);
+          st[p] = nv & 255; st[p + 1] = nv >> 8;
+          pv = v;
+        }
+      }
+    } else if (m === 'vslice') {
+      const a = [];
+      for (let r = 0; r < h; r++) a.push(st.slice(rb + r * 2048, rb + r * 2048 + len));
+      for (let k = 0; k < w; k++) {
+        const sh = Math.round(Math.sin(k * 0.35) * (2 + (k % 5)));
+        for (let r = 0; r < h; r++) { const q = ((r + sh) % h + h) % h; st[rb + r * 2048 + k * 2] = a[q][k * 2]; st[rb + r * 2048 + k * 2 + 1] = a[q][k * 2 + 1]; }
+      }
+    } else if (m === 'pixelate') {
+      const bs = 2 + rnd(4);
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) {
+        const sp = rb + (r - r % bs) * 2048 + (k - k % bs) * 2, p = rb + r * 2048 + k * 2;
+        st[p] = st[sp]; st[p + 1] = st[sp + 1];
+      }
+    } else if (m === 'dither') {
+      const lo = chance(0.5) ? 0x21 : 0x42, hi = lo === 0x21 ? 0x04 : 0x08;
+      for (let r = 0; r < h; r++) for (let k = 0; k < w; k++) if ((r + k) & 1) { const p = rb + r * 2048 + k * 2; st[p] ^= lo; st[p + 1] ^= hi; }
+    } else if (m === 'ghost') {
+      const off = 3 + rnd(8);
+      for (let r = 0; r < h; r++) for (let k = w - 1; k >= off; k--) {
+        const p = rb + r * 2048 + k * 2, q = p - off * 2, v = st[p] | (st[p + 1] << 8), u = st[q] | (st[q + 1] << 8);
+        const nv = (v & 0x8000) | (((v & 31) + (u & 31)) >> 1) | ((((v >> 5 & 31) + (u >> 5 & 31)) >> 1) << 5) | ((((v >> 10 & 31) + (u >> 10 & 31)) >> 1) << 10);
+        st[p] = nv & 255; st[p + 1] = nv >> 8;
+      }
+    } else if (m === 'rgbshift') {
+      const sh = 2 + rnd(4);
+      for (let r = 0; r < h; r++) {
+        const p = rb + r * 2048, a = st.slice(p, p + len), g = k => a[k * 2] | (a[k * 2 + 1] << 8);
+        for (let k = 0; k < w; k++) {
+          const vg = g(k), vr = g(Math.max(0, k - sh)), vb = g(Math.min(w - 1, k + sh));
+          const nv = (vg & 0x8000) | (vr & 31) | (vg & 0x3E0) | (vb & 0x7C00);
+          st[p + k * 2] = nv & 255; st[p + k * 2 + 1] = nv >> 8;
+        }
+      }
+    } else if (m === 'smear') {
+      for (let r = 1; r < h; r++) st.copyWithin(rb + r * 2048, rb, rb + len);
+    } else if (m === 'melt') {
+      const s = 1 + rnd(3);
+      for (let r = h - 1; r >= s; r--) st.copyWithin(rb + r * 2048, rb + (r - s) * 2048, rb + (r - s) * 2048 + len);
+    } else {
+      for (let r = 0; r < h; r++) for (let k = 0; k < len; k++) if (chance(0.3)) { const p = rb + r * 2048 + k; st[p] = mutateByte(m, st[p]); }
+    }
+  }
+  return n;
+}
+
+function corruptCLUT(st, V, amt) {
+  const n = 1 + Math.floor(amt * amt * 30);
+  for (let i = 0; i < n; i++) {
+    const y = chance(0.7) ? 480 + rnd(32) : rnd(512), x = rnd(64) * 16, len = chance(0.2) ? 256 : 16, style = rnd(3);
+    jrec('pal', y * 2048 + x * 2, st, V + y * 2048 + x * 2, Math.min(len, 1024 - x) * 2);
+    for (let k = 0; k < len && x + k < 1024; k++) {
+      const p = V + y * 2048 + (x + k) * 2, old = st[p] | (st[p + 1] << 8);
+      if (old === 0) continue;
+      let nv;
+      if (style === 0) nv = (old & 0x8000) | rnd(0x8000);
+      else if (style === 1) nv = (old & 0x8000) | ((old & 31) << 10) | (((old >> 5) & 31) << 0) | (((old >> 10) & 31) << 5);
+      else nv = old ^ (rnd(0x7FFF) & 0x7BDE);
+      st[p] = nv & 255; st[p + 1] = (nv >> 8) & 255;
+    }
+  }
+  return n;
+}
+
+function corruptCode(st, R, mode, amt) {
+  const n = 1 + Math.floor(amt * 12);
+  let cnt = 0;
+  for (let i = 0; i < n; i++) {
+    for (let t = 0; t < 8; t++) {
+      const a = R + ((CODE_LO + rnd(CODE_HI - CODE_LO)) & ~3);
+      const w = (st[a] | (st[a + 1] << 8) | (st[a + 2] << 16) | (st[a + 3] << 24)) >>> 0;
+      const op = w >>> 26;
+      if (op < 10 || op > 14) continue;
+      const m = pickMode(mode), imm = w & 0xFFFF;
+      let ni;
+      switch (m) {
+        case 'bitflip': ni = imm ^ (1 << rnd(16)); break;
+        case 'drift': ni = (imm + rnd(17) - 8) & 0xFFFF; break;
+        case 'nibble': ni = (imm & ~(0xF << (rnd(4) * 4))) | (rnd(16) << (rnd(4) * 4)); break;
+        case 'melt': ni = ((imm << 1) | (imm >> 15)) & 0xFFFF; break;
+        case 'invert': ni = ~imm & 0xFFFF; break;
+        default: ni = rnd(0x10000);
+      }
+      jrec('code', a - R, st, a, 1);
+      st[a] = ni & 255;
+      cnt++;
+      break;
+    }
+  }
+  return cnt;
+}
+
+function corruptData(st, R, mode, amt) {
+  const n = 1 + Math.floor(amt * 40);
+  for (let i = 0; i < n; i++) {
+    const a = R + DATA_LO + (rnd(DATA_HI - DATA_LO) & ~3) + 1 + rnd(2);
+    jrec('data', a - R, st, a, 1);
+    st[a] = (st[a] + (chance(0.5) ? 1 : -1) * (1 + rnd(2 + Math.floor(amt * 12)))) & 255;
+  }
+  return n;
+}
+
+const link = {ok: false, ram: -1, vram: -1, gte: -1};
+const vc = {t: -1e9, hits: []}, pc = {t: -1e9, hits: []}, mc = {t: -1e9, hits: []};
+const spc = {t: -1e9, hits: []}, evc = {t: -1e9, hits: []};
+
+function heapNow() {
+  const m = emu && emu.Module;
+  if (!m) return null;
+  if (m.HEAPU8 && m.HEAPU8.length) return m.HEAPU8;
+  const mem = m.wasmMemory || (m.asm && m.asm.memory);
+  return mem ? new Uint8Array(mem.buffer) : null;
+}
+
+function locate(h, st, base, size, skip) {
+  const dv = new DataView(st.buffer, st.byteOffset, st.byteLength);
+  let p = -1, w = [0, 0, 0, 0];
+  for (let o = base + skip; o <= base + size - 16; o += 4) {
+    w = [dv.getUint32(o, true), dv.getUint32(o + 4, true), dv.getUint32(o + 8, true), dv.getUint32(o + 12, true)];
+    if (w.every(v => v && v !== 0xFFFFFFFF) && w[0] !== w[1] && w[1] !== w[2] && w[2] !== w[3]) { p = o; break; }
+  }
+  if (p < 0) return -1;
+  const u = new Uint32Array(h.buffer, h.byteOffset, h.byteLength >> 2);
+  let found = 0;
+  for (let i = 0; i < u.length - 4; i++) {
+    if (u[i] !== w[0] || u[i + 1] !== w[1] || u[i + 2] !== w[2] || u[i + 3] !== w[3]) continue;
+    const c = i << 2, orig = h[c];
+    h[c] = orig ^ 0xFF;
+    let live = false;
+    try { live = readState()[p] === (orig ^ 0xFF); } catch (e) {}
+    h[c] = orig;
+    if (live) return c - (p - base);
+    if (++found > 24) break;
+  }
+  return -1;
+}
+
+function linkMemory() {
+  if (!running) return;
+  const h = heapNow();
+  if (!h) { lastMsg = 'LINK: NO HEAP ACCESS - SAVESTATE MODE'; return; }
+  let st;
+  try { st = readState(); } catch (e) { lastMsg = 'LINK: GETSTATE FAILED'; return; }
+  const R = +el.offRam.value;
+  link.ok = false; link.ram = -1; link.vram = -1; link.gte = -1;
+  if (st.length < R + RAM_SIZE) { lastMsg = 'LINK: BAD RAM OFFSET'; return; }
+  const ram = locate(h, st, R, RAM_SIZE, 0x10000);
+  if (ram < 0) { lastMsg = 'LINK: RAM NOT FOUND - SAVESTATE MODE'; return; }
+  const V = +el.offVram.value || findVram(st, R);
+  const vram = V > 0 ? locate(h, st, V, VRAM_SIZE, 0) : -1;
+  if (vram < 0) { lastMsg = 'LINK: VRAM NOT FOUND - SAVESTATE MODE'; return; }
+  const g = locate(h, st, R + 0x290000 + 392 + 96, 16, 0);
+  link.ram = ram; link.vram = vram; link.gte = g >= 96 ? g - 96 : -1; link.ok = true;
+  lastMsg = 'LINKED - DIRECT MODE - GTE ' + (link.gte >= 0 ? 'OK' : 'NO');
+}
+
+function corruptGTE(mem, G, amt) {
+  const dv = new DataView(mem.buffer, mem.byteOffset + G, 128), t = rnd(12);
+  const gi = i => dv.getInt32(i * 4, true), si = (i, v) => dv.setInt32(i * 4, v | 0, true);
+  const sp = 16 + Math.floor(amt * 200);
+  if (t === 0) si(26, clamp(Math.round(gi(26) * (0.3 + Math.random() * (1 + amt * 3))), 1, 0xFFFF));
+  else if (t === 1) si(24, gi(24) + ((rnd(2 * sp + 1) - sp) << 16));
+  else if (t === 2) si(25, gi(25) + ((rnd(2 * sp + 1) - sp) << 16));
+  else if (t === 3) { const i = 5 + rnd(3); si(i, gi(i) + (chance(0.5) ? 1 : -1) * (64 + rnd(64 + Math.floor(amt * 4000)))); }
+  else if (t === 4) { const i = 29 + rnd(2); si(i, clamp(Math.round(gi(i) * (0.25 + Math.random() * (1 + amt * 3))), -32768, 32767)); }
+  else if (t === 5) {
+    const i = rnd(5), v = gi(i);
+    si(i, chance(0.5) ? (v & 0xFFFF0000) | ((-(v << 16 >> 16)) & 0xFFFF) : ((-(v >> 16)) << 16) | (v & 0xFFFF));
+  }
+  else if (t === 6) si(8 + rnd(5), ((rnd(8192) - 4096) << 16) | ((rnd(8192) - 4096) & 0xFFFF));
+  else if (t === 7) si(13 + rnd(3), rnd(0x3000) - 0x1000);
+  else if (t === 8) si(21 + rnd(3), rnd(0x100000) - 0x40000);
+  else if (t === 9) { const i = 27 + rnd(2); si(i, gi(i) + rnd(0x20000) - 0x10000); }
+  else if (t === 10) si(16 + rnd(5), ((rnd(8192) - 4096) << 16) | ((rnd(8192) - 4096) & 0xFFFF));
+  else { const i = rnd(5), v = gi(i); si(i, (v << 16) | (v >>> 16)); }
+  return 1;
+}
+
+function scanVerts(dv) {
+  const hits = [];
+  for (let a = CODE_LO; a < RAM_SIZE - 64; a += 8) {
+    let k = 0;
+    for (; k < 64 && a + k * 8 + 8 <= RAM_SIZE; k++) {
+      const o = a + k * 8, x = dv.getInt16(o, true), y = dv.getInt16(o + 2, true), z = dv.getInt16(o + 4, true);
+      if (dv.getInt16(o + 6, true) !== 0 || (x | y | z) === 0 || Math.abs(x) > 3000 || Math.abs(y) > 3000 || Math.abs(z) > 3000) break;
+    }
+    if (k >= 8) { hits.push([a, k]); a += k * 8 - 8; }
+  }
+  return hits;
+}
+function corruptVerts(dv, amt) {
+  if (ticks - vc.t > 90) { vc.hits = scanVerts(dv); vc.t = ticks; }
+  if (!vc.hits.length) return -1;
+  const n = 1 + Math.floor(amt * 6), s16 = v => clamp(Math.round(v), -32768, 32767);
+  const G = (o) => dv.getInt16(o, true), S = (o, v) => dv.setInt16(o, s16(v), true);
+  for (let i = 0; i < n; i++) {
+    const [a, len] = vc.hits[rnd(vc.hits.length)], t = rnd(10);
+    if (t === 0) {
+      const o = a + rnd(len) * 8 + rnd(3) * 2, d = (chance(0.5) ? 1 : -1) * (200 + rnd(400 + Math.floor(amt * 3000)));
+      S(o, G(o) + d);
+    } else if (t === 1) {
+      const o = a + rnd(len) * 8, x = G(o);
+      S(o, G(o + 2)); S(o + 2, x);
+    } else if (t === 2) {
+      const f = 0.4 + Math.random() * (0.6 + amt * 2.5);
+      for (let k = 0; k < len; k++) for (let c = 0; c < 3; c++) { const o = a + k * 8 + c * 2; S(o, G(o) * f); }
+    } else if (t === 3) {
+      const j = 8 + Math.floor(amt * 120);
+      for (let k = 0; k < len; k++) for (let c = 0; c < 3; c++) { const o = a + k * 8 + c * 2; S(o, G(o) + rnd(2 * j + 1) - j); }
+    } else if (t === 4) {
+      const c = rnd(3), amp = 100 + amt * 1500, fr = 0.3 + Math.random() * 1.2, ph = Math.random() * 6.28;
+      for (let k = 0; k < len; k++) { const o = a + k * 8 + c * 2; S(o, G(o) + Math.sin(k * fr + ph) * amp); }
+    } else if (t === 5) {
+      for (let k = 0; k < len; k++) { const o = a + k * 8, x = G(o), y = G(o + 2), z = G(o + 4); S(o, y); S(o + 2, z); S(o + 4, x); }
+    } else if (t === 6) {
+      const c = rnd(3);
+      for (let k = 0; k < len; k++) { const o = a + k * 8 + c * 2; S(o, -G(o)); }
+    } else if (t === 7) {
+      const q = 32 + rnd(256);
+      for (let k = 0; k < len; k++) for (let c = 0; c < 3; c++) { const o = a + k * 8 + c * 2; S(o, Math.round(G(o) / q) * q); }
+    } else if (t === 8) {
+      const s = a + rnd(len) * 8, d = a + rnd(len) * 8;
+      for (let c = 0; c < 3; c++) S(d + c * 2, G(s + c * 2));
+    } else {
+      const f = (Math.random() - 0.5) * (1 + amt * 2);
+      for (let k = 0; k < len; k++) { const o = a + k * 8; S(o, G(o) + G(o + 2) * f); }
+    }
+  }
+  return n;
+}
+
+function scanMats(dv) {
+  const hits = [], lo = 12e6, hi = 22.5e6, nr = o => { const x = dv.getInt16(o, true), y = dv.getInt16(o + 2, true), z = dv.getInt16(o + 4, true); return x * x + y * y + z * z; };
+  for (let a = CODE_LO; a < RAM_SIZE - 32 && hits.length < 300; a += 4) {
+    let s = nr(a);
+    if (s < lo || s > hi) continue;
+    s = nr(a + 6); if (s < lo || s > hi) continue;
+    s = nr(a + 12); if (s < lo || s > hi) continue;
+    hits.push(a); a += 28;
+  }
+  return hits;
+}
+function corruptMats(dv, amt) {
+  if (ticks - mc.t > 90) { mc.hits = scanMats(dv); mc.t = ticks; }
+  if (!mc.hits.length) return -1;
+  const n = 1 + Math.floor(amt * amt * 12), s16 = v => clamp(Math.round(v), -32768, 32767);
+  const G = o => dv.getInt16(o, true), S = (o, v) => dv.setInt16(o, s16(v), true);
+  for (let i = 0; i < n; i++) {
+    const a = mc.hits[rnd(mc.hits.length)], t = rnd(7), r = rnd(3), r2 = (r + 1 + rnd(2)) % 3;
+    if (t === 0) for (let c = 0; c < 3; c++) { const p = a + r * 6 + c * 2, q = a + r2 * 6 + c * 2, v = G(p); S(p, G(q)); S(q, v); }
+    else if (t === 1) for (let c = 0; c < 3; c++) { const p = a + r * 6 + c * 2; S(p, -G(p)); }
+    else if (t === 2) { const f = 0.2 + Math.random() * (1 + amt * 3); for (let c = 0; c < 3; c++) { const p = a + r * 6 + c * 2; S(p, G(p) * f); } }
+    else if (t === 3) { const f = 0.3 + Math.random() * amt * 2; for (let c = 0; c < 3; c++) S(a + r * 6 + c * 2, G(a + r * 6 + c * 2) + G(a + r2 * 6 + c * 2) * f); }
+    else if (t === 4) { const k = rnd(3), o = a + 20 + k * 4; dv.setInt32(o, dv.getInt32(o, true) + (chance(0.5) ? 1 : -1) * (200 + rnd(400 + Math.floor(amt * 4000))), true); }
+    else if (t === 5) {
+      const an = Math.random() * 6.283, c = Math.cos(an) * 4096, s = Math.sin(an) * 4096;
+      [c, -s, 0, s, c, 0, 0, 0, 4096].forEach((v, k) => S(a + k * 2, v));
+    } else for (let c = 0; c < 3; c++) S(a + r * 6 + c * 2, 0);
+  }
+  return n;
+}
+
+function primSize(c) {
+  if (c >= 0x20 && c <= 0x23) return 4;
+  if (c >= 0x24 && c <= 0x27) return 7;
+  if (c >= 0x28 && c <= 0x2B) return 5;
+  if (c >= 0x2C && c <= 0x2F) return 9;
+  if (c >= 0x30 && c <= 0x33) return 6;
+  if (c >= 0x34 && c <= 0x37) return 9;
+  if (c >= 0x38 && c <= 0x3B) return 8;
+  if (c >= 0x3C && c <= 0x3F) return 12;
+  return 0;
+}
+function vertIdx(c) {
+  const step = (c & 0x10) ? ((c & 4) ? 3 : 2) : ((c & 4) ? 2 : 1), n = (c & 8) ? 4 : 3;
+  return Array.from({length: n}, (_, i) => 2 + i * step);
+}
+function scanPrims(dv) {
+  const hits = [];
+  for (let a = CODE_LO; a < RAM_SIZE - 52; a += 4) {
+    const w0 = dv.getUint32(a, true), len = w0 >>> 24;
+    if (len < 4 || len > 12) continue;
+    const nx = w0 & 0xFFFFFF;
+    if (nx !== 0xFFFFFF && ((nx & 3) || nx >= RAM_SIZE)) continue;
+    if (primSize(dv.getUint32(a + 4, true) >>> 24) !== len) continue;
+    if (Math.abs(dv.getInt16(a + 8, true)) > 2048 || Math.abs(dv.getInt16(a + 10, true)) > 1024) continue;
+    hits.push(a);
+  }
+  return hits;
+}
+function getPrims(dv) {
+  if (ticks - pc.t > 90) { pc.hits = scanPrims(dv); pc.t = ticks; }
+  return pc.hits;
+}
+function corruptPrims(dv, amt) {
+  const hits = getPrims(dv);
+  if (!hits.length) return -1;
+  const n = 1 + Math.floor(amt * amt * 60);
+  let cnt = 0;
+  for (let i = 0; i < n; i++) {
+    const a = hits[rnd(hits.length)], cmd = dv.getUint32(a + 4, true) >>> 24;
+    if ((dv.getUint32(a, true) >>> 24) !== primSize(cmd)) continue;
+    const vi = vertIdx(cmd), tex = cmd & 4, gou = cmd & 0x10;
+    let t = rnd(10);
+    if ((t === 4 || t === 9) && !tex) t = 0;
+    if (t === 0) {
+      const o = a + vi[rnd(vi.length)] * 4, s = 8 + Math.floor(amt * 400);
+      dv.setInt16(o, dv.getInt16(o, true) + rnd(2 * s + 1) - s, true);
+      dv.setInt16(o + 2, dv.getInt16(o + 2, true) + rnd(2 * s + 1) - s, true);
+    } else if (t === 1) {
+      dv.setUint32(a + vi[1 + rnd(vi.length - 1)] * 4, dv.getUint32(a + vi[0] * 4, true), true);
+    } else if (t === 2) {
+      const x0 = dv.getInt16(a + vi[0] * 4, true), y0 = dv.getInt16(a + vi[0] * 4 + 2, true), f = 1.5 + Math.random() * (1 + amt * 3);
+      for (let k = 1; k < vi.length; k++) {
+        const o = a + vi[k] * 4;
+        dv.setInt16(o, clamp(Math.round(x0 + (dv.getInt16(o, true) - x0) * f), -32768, 32767), true);
+        dv.setInt16(o + 2, clamp(Math.round(y0 + (dv.getInt16(o + 2, true) - y0) * f), -32768, 32767), true);
+      }
+    } else if (t === 3) {
+      const o = a + (gou ? vi[rnd(vi.length)] - 1 : 1) * 4;
+      dv.setUint32(o, ((dv.getUint32(o, true) & 0xFF000000) | rnd(0x1000000)) >>> 0, true);
+    } else if (t === 4) {
+      const k = rnd(vi.length), o = a + (vi[k] + 1) * 4, old = dv.getUint32(o, true), r = rnd(3);
+      if (r === 0) dv.setUint32(o, ((old & 0xFFFF0000) | ((((old & 255) + rnd(64) - 32) & 255) | (((old >> 8 & 255) + rnd(64) - 32) & 255) << 8)) >>> 0, true);
+      else if (r === 1) { let hi = rnd(0x10000); if (k === 1 && ((hi >> 7) & 3) === 3) hi &= ~0x80; dv.setUint32(o, ((old & 0xFFFF) | (hi << 16)) >>> 0, true); }
+      else { let hi = k === 1 ? rnd(0x200) : rnd(0x10000); if (k === 1 && ((hi >> 7) & 3) === 3) hi &= ~0x80; dv.setUint32(o, ((old & 0xFFFF) | (hi << 16)) >>> 0, true); }
+    } else if (t === 5) {
+      const p = a + vi[rnd(vi.length)] * 4, q = a + vi[rnd(vi.length)] * 4, v = dv.getUint32(p, true);
+      dv.setUint32(p, dv.getUint32(q, true), true); dv.setUint32(q, v, true);
+    } else if (t === 6) {
+      const w = dv.getUint32(a + 4, true), r = w & 255, g = (w >> 8) & 255, b = (w >> 16) & 255;
+      dv.setUint32(a + 4, ((w & 0xFF000000) | b | (r << 8) | (g << 16)) >>> 0, true);
+    } else if (t === 7) {
+      dv.setUint32(a + 4, ((dv.getUint32(a + 4, true) ^ (1 << (24 + rnd(2)))) >>> 0), true);
+    } else if (t === 8) {
+      const dx = rnd(2 * (20 + Math.floor(amt * 300)) + 1) - 20 - Math.floor(amt * 300), dy = rnd(2 * (20 + Math.floor(amt * 300)) + 1) - 20 - Math.floor(amt * 300);
+      for (const v of vi) { const o = a + v * 4; dv.setInt16(o, dv.getInt16(o, true) + dx, true); dv.setInt16(o + 2, dv.getInt16(o + 2, true) + dy, true); }
+    } else {
+      const p = a + (vi[0] + 1) * 4, q = a + (vi[1] + 1) * 4, v = dv.getUint16(p, true);
+      dv.setUint16(p, dv.getUint16(q, true), true); dv.setUint16(q, v, true);
+    }
+    cnt++;
+  }
+  return cnt;
+}
+function corruptOT(dv, amt) {
+  const hits = getPrims(dv);
+  if (!hits.length) return -1;
+  const n = 1 + Math.floor(amt * amt * 80);
+  for (let i = 0; i < n; i++) {
+    const a = hits[rnd(hits.length)], w0 = dv.getUint32(a, true);
+    if ((w0 >>> 24) < 4 || primSize(dv.getUint32(a + 4, true) >>> 24) !== (w0 >>> 24)) continue;
+    const r = Math.random();
+    dv.setUint32(a, r < 0.7 ? (w0 & 0xFFFFFF) >>> 0 : ((w0 & 0xFF000000) | 0xFFFFFF) >>> 0, true);
+  }
+  return n;
+}
+
+function findSpu(st, from) {
+  const end = st.length - 0x80200 - 16;
+  for (let o = from; o < end; o++) if (st[o] === 0x50 && st[o + 1] === 0x42 && st[o + 2] === 0x4F && st[o + 3] === 0x53) return o + 16 + 0x200;
+  return -1;
+}
+function corruptSPU(st, S, mode, amt) {
+  const n = 1 + Math.floor(amt * amt * 80);
+  for (let i = 0; i < n; i++) {
+    const m = pickMode(mode), b = S + 0x1000 + (rnd(0x7E00) << 4), t = rnd(3);
+    spsave(st, S, b);
+    if (t === 0) st[b] = mutateByte(m, st[b]);
+    else if (t === 1) st[b + 1] = rnd(8);
+    else for (let k = 2; k < 16; k++) if (chance(0.5)) st[b + k] = mutateByte(m, st[b + k]);
+  }
+  return n;
+}
+
+const okNext = nx => nx === 0xFFFFFF || (!(nx & 3) && nx >= CODE_LO && nx < RAM_SIZE);
+
+function spSize(c) {
+  if (c >= 0x60 && c <= 0x7F) { const k = (c >> 3) & 3, t = (c & 4) ? 1 : 0; return k === 0 ? 3 + t : 2 + t; }
+  if (c >= 0x40 && c <= 0x43) return 3;
+  if (c >= 0x50 && c <= 0x53) return 4;
+  return 0;
+}
+function scanSprites(dv) {
+  const hits = [];
+  for (let a = CODE_LO; a < RAM_SIZE - 32; a += 4) {
+    const w0 = dv.getUint32(a, true), len = w0 >>> 24;
+    if (len < 2 || len > 4) continue;
+    const nx = w0 & 0xFFFFFF;
+    if (!okNext(nx)) continue;
+    if (spSize(dv.getUint32(a + 4, true) >>> 24) !== len) continue;
+    if (Math.abs(dv.getInt16(a + 8, true)) > 2048 || Math.abs(dv.getInt16(a + 10, true)) > 1024) continue;
+    if (nx !== 0xFFFFFF && (dv.getUint32(nx, true) >>> 24) > 16) continue;
+    hits.push(a);
+    if (hits.length > 4000) break;
+  }
+  return hits;
+}
+function corruptSprites(dv, amt) {
+  if (ticks - spc.t > 90) { spc.hits = scanSprites(dv); spc.t = ticks; }
+  const hits = spc.hits;
+  if (!hits.length) return -1;
+  const n = 1 + Math.floor(amt * amt * 60), s = 8 + Math.floor(amt * 300), sg = () => rnd(2 * s + 1) - s;
+  let c = 0;
+  for (let i = 0; i < n; i++) {
+    const a = hits[rnd(hits.length)], cmd = dv.getUint32(a + 4, true) >>> 24;
+    if ((dv.getUint32(a, true) >>> 24) !== spSize(cmd)) continue;
+    const line = cmd < 0x60, tex = !line && (cmd & 4) !== 0, vs = !line && ((cmd >> 3) & 3) === 0;
+    let t = rnd(8);
+    if ((t === 2 || t === 3) && !tex) t = 1;
+    if (t === 4 && !vs) t = 0;
+    if (t === 0) {
+      const vo = line ? ((cmd & 0x10) ? [8, 16] : [8, 12]) : [8];
+      for (const v of vo) { const o = a + v; dv.setInt16(o, dv.getInt16(o, true) + sg(), true); dv.setInt16(o + 2, dv.getInt16(o + 2, true) + sg(), true); }
+    } else if (t === 1) {
+      dv.setUint32(a + 4, ((cmd << 24) | rnd(0x1000000)) >>> 0, true);
+    } else if (t === 2) {
+      const w = dv.getUint32(a + 12, true);
+      dv.setUint32(a + 12, ((w & 0xFFFF0000) | ((w & 255) << 8) | ((w >> 8) & 255)) >>> 0, true);
+    } else if (t === 3) {
+      const w = dv.getUint32(a + 12, true);
+      dv.setUint32(a + 12, ((w & 0xFFFF) | (rnd(0x10000) << 16)) >>> 0, true);
+    } else if (t === 4) {
+      const o = a + (tex ? 16 : 12), w = dv.getUint32(o, true), ww = w & 0xFFFF, hh = w >>> 16;
+      const f = 0.3 + Math.random() * (1 + amt * 4), g = 0.3 + Math.random() * (1 + amt * 4);
+      dv.setUint32(o, ((clamp(Math.round(hh * g), 1, 511) << 16) | clamp(Math.round(ww * f), 1, 1023)) >>> 0, true);
+    } else if (t === 5) {
+      dv.setUint32(a + 4, (dv.getUint32(a + 4, true) ^ ((line ? 2 : (1 << rnd(2))) << 24)) >>> 0, true);
+    } else if (t === 6) {
+      const b = hits[rnd(hits.length)], v = dv.getUint32(a + 8, true);
+      dv.setUint32(a + 8, dv.getUint32(b + 8, true), true); dv.setUint32(b + 8, v, true);
+    } else {
+      dv.setInt16(a + 8, rnd(512) - 128, true); dv.setInt16(a + 10, rnd(320) - 40, true);
+    }
+    c++;
+  }
+  return c;
+}
+
+function scanEnv(dv) {
+  const hits = [];
+  for (let a = CODE_LO; a < RAM_SIZE - 32; a += 4) {
+    const w0 = dv.getUint32(a, true), len = w0 >>> 24;
+    if (len < 1 || len > 6) continue;
+    if (!okNext(w0 & 0xFFFFFF)) continue;
+    const e = dv.getUint32(a + 4, true) >>> 24;
+    if (e < 0xE1 || e > 0xE6) continue;
+    hits.push(a);
+  }
+  return hits;
+}
+function corruptEnv(dv, amt) {
+  if (ticks - evc.t > 90) { evc.hits = scanEnv(dv); evc.t = ticks; }
+  const hits = evc.hits;
+  if (!hits.length) return -1;
+  const n = 1 + Math.floor(amt * amt * 20), s = 4 + Math.floor(amt * 120), sg = () => rnd(2 * s + 1) - s;
+  let c = 0;
+  for (let i = 0; i < n; i++) {
+    const a = hits[rnd(hits.length)], len = dv.getUint32(a, true) >>> 24;
+    if (len < 1 || len > 6) continue;
+    const o = a + (1 + rnd(len)) * 4, w = dv.getUint32(o, true), e = w >>> 24;
+    if (e < 0xE1 || e > 0xE6) continue;
+    let p = w & 0xFFFFFF;
+    if (e === 0xE1) { p = chance(0.5) ? p ^ (1 << rnd(12)) : (p & ~0xF) | rnd(16); if (((p >> 7) & 3) === 3) p &= ~0x80; }
+    else if (e === 0xE2) p = rnd(0x100000);
+    else if (e === 0xE3 || e === 0xE4) {
+      const x = (p & 0x3FF) + sg(), y = ((p >> 10) & 0x3FF) + sg();
+      p = (clamp(y, 0, 511) << 10) | clamp(x, 0, 1023);
+    } else if (e === 0xE5) {
+      const x = ((p & 0x7FF) << 21 >> 21) + sg(), y = (((p >> 11) & 0x7FF) << 21 >> 21) + sg();
+      p = ((y & 0x7FF) << 11) | (x & 0x7FF);
+    } else p = rnd(4);
+    dv.setUint32(o, ((e << 24) | p) >>> 0, true);
+    c++;
+  }
+  return c;
+}
+
+function corruptBlocks(mem, R, amt) {
+  const n = 1 + Math.floor(amt * amt * 4);
+  for (let i = 0; i < n; i++) {
+    const len = (8 + rnd(24 + Math.floor(amt * 56))) & ~3, span = DATA_HI - DATA_LO - len * 2;
+    const a = R + DATA_LO + (rnd(span) & ~3), b = R + DATA_LO + (rnd(span) & ~3), t = rnd(6);
+    jrec('blk', a - R, mem, a, len);
+    if (t === 1) jrec('blk', b - R, mem, b, len);
+    if (t === 0) mem.copyWithin(a, b, b + len);
+    else if (t === 1) { const x = mem.slice(a, a + len); mem.copyWithin(a, b, b + len); mem.set(x, b); }
+    else if (t === 2) mem.fill(rnd(256), a, a + len);
+    else if (t === 3) mem.subarray(a, a + len).reverse();
+    else if (t === 4) { const pat = rnd(256); for (let k = 0; k < len; k += 2) mem[a + k] ^= pat; }
+    else mem.fill(0, a, a + len);
+  }
+  return n;
+}
+
+function corruptVox(st, S, amt) {
+  const g = S - 0x200, n = 1 + Math.floor(amt * amt * 24);
+  const r16 = o => st[o] | (st[o + 1] << 8), w16 = (o, v) => { st[o] = v & 255; st[o + 1] = (v >> 8) & 255; };
+  for (let i = 0; i < n; i++) {
+    const v = g + rnd(24) * 16, t = rnd(7);
+    if (t === 0) w16(v + 4, clamp(Math.round(r16(v + 4) * (0.25 + Math.random() * (1 + amt * 3))), 1, 0x3FFF));
+    else if (t === 1) w16(v + 4, 1 + rnd(0x3FFF));
+    else if (t === 2) { w16(v, rnd(0x8000)); w16(v + 2, rnd(0x8000)); }
+    else if (t === 3) { w16(v + 8, rnd(0x10000)); w16(v + 10, rnd(0x10000)); }
+    else if (t === 4) w16(v + 6, (r16(v + 6) + rnd(0x400) - 0x200) & 0xFFFF);
+    else if (t === 5) w16(v + 14, rnd(0x10000));
+    else w16(v + 4, r16(v + 4) ^ (1 << rnd(14)));
+  }
+  return n;
+}
+
+function corruptRev(st, S, amt) {
+  const g = S - 0x200, n = 1 + Math.floor(amt * amt * 10);
+  const w16 = (o, v) => { st[g + o] = v & 255; st[g + o + 1] = (v >> 8) & 255; };
+  for (let i = 0; i < n; i++) {
+    const t = rnd(6);
+    if (t === 0) w16(0x1C0 + rnd(32) * 2, rnd(0x2000));
+    else if (t === 1) w16(0x1A2, 0x8000 + rnd(0x7FFE));
+    else if (t === 2) { w16(0x184, 0x3000 + rnd(0x1000)); w16(0x186, 0x3000 + rnd(0x1000)); }
+    else if (t === 3) { w16(0x198, rnd(0x10000)); w16(0x19A, rnd(0x100)); }
+    else if (t === 4) { w16(0x190, rnd(0x10000)); w16(0x192, rnd(0x100)); }
+    else { w16(0x194, rnd(0x10000)); w16(0x196, rnd(0x100)); }
+  }
+  return n;
+}
+
+let pulseHold = 0;
+function pulse(m, only) {
+  const t0 = performance.now();
+  if (t0 < pulseHold) return;
+  pulseRun(m, only);
+  const c = performance.now() - t0;
+  if (c > 30) pulseHold = performance.now() + Math.min(1500, c * 4);
+}
+function pulseRun(m = 1, only) {
+  if (!running) { lastMsg = 'NO DISC LOADED'; return; }
+  const mode = el.mode.value, res = [], a = id => clamp(el[id].value / 100 * m * (tmul[id.slice(0, -3)] ?? 1) * (RISKY.has(id.slice(0, -3)) ? riskMul : 1), 0, CAPS[id.slice(0, -3)] || 1);
+  const on = (c, s) => el[c].checked && +el[s].value > 0 && (!only || only === c || (Array.isArray(only) && only.includes(c)));
+  const direct = link.ok && heapNow();
+  let st = null, o = null;
+  if (!only) checkpoint(chaos ? 2000 : 400);
+  if (!dirty) { try { clean = readState(); dirty = true; } catch (e) {} }
+  const need = () => {
+    if (st) return true;
+    try { st = readState(); } catch (e) { lastMsg = 'GETSTATE FAILED'; return false; }
+    o = offsets(st);
+    return !!o;
+  };
+  const sOn = on('spuOn', 'spuAmt'), xOn = on('voxOn', 'voxAmt'), rOn = on('revOn', 'revAmt'), tgOn = on('gteOn', 'gteAmt');
+  if (tgOn) touched.add('gte');
+  if (xOn) touched.add('vox');
+  if (rOn) touched.add('rev');
+  if (sOn || xOn || rOn || tgOn) {
+    if (!need()) return;
+    if (tgOn) {
+      sinceRisk = 0;
+      const go = o.R + 0x290000 + 392;
+      if (link.gte >= 0 && go + 128 <= st.length) res.push('GTE ' + corruptGTE(st, go, a('gteAmt')));
+      else res.push('GTE NOT FOUND');
+    }
+    if (sOn || xOn || rOn) {
+      if (!spuOff) spuOff = findSpu(st, o.R + RAM_SIZE);
+      if (spuOff < 0) res.push('SPU NOT FOUND');
+      else {
+        if (sOn) res.push('SPU ' + corruptSPU(st, spuOff, mode, a('spuAmt')));
+        if (xOn) res.push('VOX ' + corruptVox(st, spuOff, a('voxAmt')));
+        if (rOn) res.push('REV ' + corruptRev(st, spuOff, a('revAmt')));
+      }
+    }
+    if (direct) {
+      try { gm.loadState(st); } catch (e) { lastMsg = 'LOADSTATE FAILED'; return; }
+      st = null;
+    }
+  }
+  let mem, R, V;
+  if (direct) { mem = heapNow(); R = link.ram; V = link.vram; }
+  else { if (!need()) return; mem = st; R = o.R; V = o.V; }
+  const dv = new DataView(mem.buffer, mem.byteOffset + R, RAM_SIZE);
+  const gOn = on('gfxOn', 'gfxAmt'), pOn = on('palOn', 'palAmt'), tOn = on('texOn', 'texAmt'), fOn = on('fbOn', 'fbAmt');
+  if (V < 0 && (gOn || pOn || tOn || fOn)) res.push('VRAM NOT FOUND');
+  else {
+    if (gOn) res.push('GFX ' + corruptGFX(mem, V, mode, a('gfxAmt'), null, 'gfx'));
+    if (pOn) res.push('CLUT ' + corruptCLUT(mem, V, a('palAmt')));
+    if (tOn) res.push('TEX ' + corruptGFX(mem, V, mode, a('texAmt'), {x: 320, w: 704}, 'tex'));
+    if (fOn) res.push('FB ' + corruptGFX(mem, V, mode, a('fbAmt'), {x: 0, w: 320}, 'fb'));
+  }
+  if (on('codeOn', 'codeAmt')) { sinceRisk = 0; res.push('CODE ' + corruptCode(mem, R, mode, a('codeAmt'))); }
+  if (on('dataOn', 'dataAmt')) { sinceRisk = 0; res.push('DATA ' + corruptData(mem, R, mode, a('dataAmt'))); }
+  if (on('mtxOn', 'mtxAmt')) { sinceRisk = 0; const n = corruptMats(jv(dv, 'mtx'), a('mtxAmt')); res.push(n < 0 ? 'MTX NONE' : 'MTX ' + n); }
+  if (on('vertOn', 'vertAmt')) { sinceRisk = 0; const n = corruptVerts(jv(dv, 'vert'), a('vertAmt')); res.push(n < 0 ? 'VERT NONE' : 'VERT ' + n); }
+  if (on('primOn', 'primAmt')) { const n = corruptPrims(jv(dv, 'prim'), a('primAmt')); res.push(n < 0 ? 'PRIM NONE' : 'PRIM ' + n); }
+  if (on('otOn', 'otAmt')) { sinceRisk = 0; const n = corruptOT(jv(dv, 'ot'), a('otAmt')); res.push(n < 0 ? 'OT NONE' : 'OT ' + n); }
+  if (on('sprOn', 'sprAmt')) { const n = corruptSprites(jv(dv, 'spr'), a('sprAmt')); res.push(n < 0 ? 'SPR NONE' : 'SPR ' + n); }
+  if (on('envOn', 'envAmt')) { sinceRisk = 0; const n = corruptEnv(jv(dv, 'env'), a('envAmt')); res.push(n < 0 ? 'ENV NONE' : 'ENV ' + n); }
+  if (on('blkOn', 'blkAmt')) { sinceRisk = 0; res.push('BLK ' + corruptBlocks(mem, R, a('blkAmt'))); }
+  if (el.audEnable.checked && !only) audHit = 40;
+  if (!direct) { try { gm.loadState(st); } catch (e) { lastMsg = 'LOADSTATE FAILED'; return; } }
+  if (res.length || !isViewMode()) lastMsg = (direct ? 'DIRECT ' : 'STATE ') + mode.toUpperCase() + ' > ' + (res.join(' - ') || 'nothing enabled');
+}
+
+function healTarget(t, f) {
+  if (!running || !gm || !(f > 0)) return;
+  f = Math.min(1, f);
+  const j = jr[t], vs = vj[t];
+  if (j && !j.length) return;
+  if (vs && !vs.n) return;
+  if (t === 'spu' && !spj.size) return;
+  if (!j && !vs && t !== 'spu' && !clean) return;
+  const direct = link.ok && heapNow();
+  const stateOnly = t === 'spu' || t === 'vox' || t === 'rev' || t === 'gte';
+  let st = null, mem, R, V;
+  if (direct && !stateOnly) { mem = heapNow(); R = link.ram; V = link.vram; }
+  else {
+    try { st = readState(); } catch (e) { return; }
+    const o = offsets(st);
+    if (!o) return;
+    mem = st; R = o.R; V = o.V;
+  }
+  if (vs) {
+    if (V < 0) return;
+    vheal(vs, mem, V, f);
+  } else if (t === 'spu') {
+    if (spuOff <= 0) return;
+    for (const [k, v] of spj) {
+      if (f < 1 && Math.random() > f) continue;
+      mem.set(v, spuOff + k * 16);
+      spj.delete(k);
+    }
+  } else if (j) {
+    const base = t === 'pal' ? V : R;
+    if (base < 0) return;
+    const n = f >= 1 ? j.length : Math.ceil(j.length * f);
+    for (let i = 0; i < n; i++) { const e = j.pop(); mem.set(e[1], base + e[0]); }
+  } else {
+    const co = offsets(clean);
+    if (!co) return;
+    const cp = (d, s, len, bs) => {
+      for (let q = 0; q < len; q += bs) if (f >= 1 || Math.random() < f) mem.set(clean.subarray(s + q, s + q + Math.min(bs, len - q)), d + q);
+    };
+    if (t === 'gte') {
+      const g = 0x290000 + 392;
+      cp(R + g, co.R + g, 128, 4);
+    } else if (spuOff > 0) {
+      const g = spuOff - 0x200;
+      if (t === 'vox') cp(g, g, 384, 16);
+      else if (t === 'rev') cp(g + 0x180, g + 0x180, 96, 4);
+    }
+  }
+  if (st) { try { gm.loadState(st); } catch (e) { lastMsg = 'HEAL FAILED'; return; } }
+  lastMsg = 'HEAL ' + t.toUpperCase() + ' ' + Math.round(f * 100) + '%';
+}
+function commit() {
+  try { snap = readState(); } catch (e) { return; }
+  sinceCommit = 0;
+}
+function recover(reason) {
+  rollbacks++;
+  riskMul = Math.max(0.1, riskMul * 0.4);
+  ['code','data','gte','mtx','vert','ot','env','blk','prim','spr'].forEach(t => {
+    if (el[t + 'On'].checked && +el[t + 'Amt'].value > 0) tmul[t] = Math.max(0.05, (tmul[t] ?? 1) * 0.5);
+  });
+  const cut = ticks - 420;
+  while (undoStack.length && undoStack[undoStack.length - 1].t > cut) undoStack.pop();
+  el.btnUndo.disabled = !undoStack.length;
+  try {
+    gm.loadState(snap);
+    lastMsg = 'GUARD: restored stable state (' + reason + ') - sliders kept';
+  } catch (e) {
+    lastMsg = 'GUARD: restore failed (' + reason + ')';
+    fatal('GUARD RESTORE FAILED - RECOVERING');
+  }
+  revive(); resetWatch();
+}
+
+function sample() {
+  try {
+    smc.drawImage(emu.canvas, 0, 0, 32, 24);
+    const d = smc.getImageData(0, 0, 32, 24).data;
+    let h = 0, uni = true;
+    for (let i = 0; i < d.length; i += 4) {
+      h = (Math.imul(h, 31) + (d[i] | (d[i + 1] << 8) | (d[i + 2] << 16))) | 0;
+      if (d[i] !== d[0] || d[i + 1] !== d[1] || d[i + 2] !== d[2]) uni = false;
+    }
+    if (!uni) seenVideo = true;
+    staticTicks = h === lastHash ? staticTicks + 20 : 0;
+    lastHash = h;
+    uniTicks = uni ? uniTicks + 20 : 0;
+  } catch (e) {}
+}
+
+const LG = {gfx: 2, pal: 3, tex: 2, code: 12, data: 8, spu: 12, gte: 1, mtx: 3, vert: 3, prim: 2, ot: 4, spr: 2, env: 4, fb: 2, blk: 10, vox: 6, rev: 12};
+const LIVE = Object.keys(LG);
+const RISKY = new Set(['code','data','gte','mtx','vert','ot','env','blk']);
+const CAPS = {code: 0.05, data: 0.1, blk: 0.07, ot: 0.3, env: 0.3, gte: 0.4, mtx: 0.3, vert: 0.4, prim: 0.6, spr: 0.7};
+let riskMul = 1, linkTries = 0;
+const tmul = {};
+let guardUntil = 0, undoWatch = 0, undoChain = 0, quietUntil = 0, pend = null, hangStreak = 0, lastHang = -1e9;
+const isViewMode = () => false;
+function tick() {
+  ticks++; sinceRisk++; sinceCommit++;
+  if (riskMul < 1) riskMul = Math.min(1, riskMul + 0.00005);
+  if (ticks % 20 === 0) sample();
+  if (!link.ok && linkTries < 3 && ticks >= 60 && ticks % 240 === 60) { linkTries++; linkMemory(); }
+  if (aCtx) { routeAudio(); if (ticks % 60 === 0 && aCtx.state === 'suspended') aCtx.resume().catch(() => {}); }
+  if (!clean && ticks === 90) { try { clean = readState(); } catch (e) {} }
+  if (ticks === 1800) { try { sessionStorage.removeItem('ps1cho_cr'); } catch (e) {} }
+  if (resumeState && ticks === 150) {
+    try {
+      gm.loadState(resumeState);
+      clean = resumeState; dirty = false; snap = null; riskMul = 0.5;
+      revive(); resetWatch();
+      lastMsg = 'RECOVERED - BACK AT THE LAST GOOD MOMENT';
+    } catch (e) {}
+    resumeState = null;
+  }
+  if (undoWatch && ticks > undoWatch) {
+    undoWatch = 0;
+    if (uniTicks >= 120 && undoStack.length && undoChain < 4) { undoChain++; undo(true); return; }
+  }
+  const live = t => el[t + 'On'].checked && +el[t + 'Amt'].value > 0;
+  const hungNow = uniTicks > 100 ? 'blank' : (staticTicks > 160 && (chaos || [...RISKY, 'prim', 'spr'].some(live))) ? 'frozen' : '';
+  if (el.guardOn.checked && seenVideo && dirty && ticks > guardUntil && hungNow) {
+    hangStreak = (ticks >= lastHang && ticks - lastHang < 1200) ? hangStreak + 1 : 1;
+    lastHang = ticks;
+    if (hangStreak >= 5) { hangStreak = 0; fatal('GAME KEEPS HANGING - RECOVERING'); return; }
+    if (hangStreak >= 2 && clean) snap = clean;
+    if (!snap && clean) snap = clean;
+    if (!snap && undoStack.length) snap = undoStack[undoStack.length - 1].s;
+    if (snap) { guardUntil = ticks + 600; recover(hungNow); return; }
+  }
+  if (el.guardOn.checked && ticks % 60 === 0 && ticks > 300 && uniTicks < 40 && (staticTicks < 120 || !dirty)) {
+    if (pend && ticks - pend.t >= 360) { snap = pend.s; pend = null; sinceCommit = 0; }
+    if (!pend) { try { pend = {s: readState(), t: ticks}; } catch (e) {} }
+  }
+  const idle = !chaos && !LIVE.some(live) && Object.values(jr).every(j => !j.length);
+  if (idle && ticks > 120 && ticks % 90 === 0 && uniTicks < 40 && staticTicks < 600) {
+    try { clean = readState(); dirty = false; } catch (e) {}
+    if (clean && ticks - lastSave >= 300) { lastSave = ticks; putResume(romName, clean); }
+  }
+  if (ticks < quietUntil || (seenVideo && uniTicks > 60)) return;
+  const ramp = 1;
+  const mul = link.ok ? 1 : 30;
+  const due = [];
+  for (const t of LIVE) if (live(t)) {
+    const per = Math.max(1, Math.round(LG[t] * mul * (1.6 - (+el[t + 'Amt'].value / 100) * 1.2)));
+    if (ticks % per === 0) due.push(t + 'On');
+  }
+  if (ticks < safeUntil || ticks < coolUntil) return;
+  const t0 = performance.now();
+  if (due.length) pulse(ramp, due);
+  if (chaos) {
+    chaosTick++;
+    const gap = link.ok ? 6 : 14;
+    if (chaosTick >= gap) { chaosTick = 0; pulse(ramp); }
+  }
+  const cost = performance.now() - t0;
+  if (cost > 25) coolUntil = ticks + Math.min(120, Math.round(cost / 4));
+}
+
+function sizeAll(w, h) {
+  W = w; H = h;
+  cropT = -1; cropB = -1;
+  [out, sn, ch].forEach(c => { c.width = w; c.height = h; });
+}
+function snapFX() {
+  if (snapped) return;
+  snapped = true;
+  sc.globalCompositeOperation = 'source-over';
+  sc.clearRect(0, 0, W, H);
+  sc.drawImage(out, 0, 0);
+}
+function shift(y, h, dx) {
+  oc.clearRect(0, y, W, h);
+  oc.drawImage(sn, 0, y, W, h, dx, y, W, h);
+  oc.drawImage(sn, 0, y, W, h, dx + (dx > 0 ? -W : W), y, W, h);
+}
+function applyFX(f) {
+  const k = W / 256, c = oc, P = p => Math.random() < p * f;
+  c.save();
+  if (el.fxGhost.checked && gh.width === W && gh.height === H) { c.globalAlpha = clamp(0.25 + f * 0.2, 0.2, 0.6); c.drawImage(gh, 0, 0); c.globalAlpha = 1; }
+  if (el.fxTear.checked && P(0.08)) {
+    snapFX();
+    const n = 2 + rnd(4);
+    for (let i = 0; i < n; i++) { const y = rnd(H - 10); shift(y, Math.min(4 + rnd(40), H - y), Math.round((rnd(81) - 40) * k)); }
+  }
+  if (el.fxSmear.checked && P(0.1)) {
+    snapFX();
+    const n = 6 + rnd(10);
+    for (let i = 0; i < n; i++) { const y = rnd(H - 4); shift(y, Math.min(1 + rnd(10), H - y), Math.round((rnd(31) - 15) * k)); }
+  }
+  if (el.fxBlock.checked && P(0.07)) {
+    snapFX();
+    const n = 3 + rnd(6);
+    for (let i = 0; i < n; i++) {
+      const w = Math.round((8 + rnd(56)) * k), h = Math.round((8 + rnd(40)) * k);
+      c.drawImage(sn, rnd(W - w), rnd(H - h), w, h, rnd(W - w), rnd(H - h), w, h);
+    }
+  }
+  if (el.fxRgb.checked && P(0.1)) {
+    snapFX();
+    const s = Math.round((3 + rnd(12)) * k);
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'lighter';
+    [['#f00', -s, 0], ['#0f0', 0, rnd(5) - 2], ['#00f', s, 0]].forEach(([col, ox, oy]) => {
+      cc.globalCompositeOperation = 'source-over';
+      cc.clearRect(0, 0, W, H);
+      cc.drawImage(sn, 0, 0);
+      cc.globalCompositeOperation = 'multiply';
+      cc.fillStyle = col;
+      cc.fillRect(0, 0, W, H);
+      c.drawImage(ch, ox, oy);
+    });
+    c.globalCompositeOperation = 'source-over';
+  }
+  if (el.fxBleed.checked && P(0.12)) {
+    snapFX();
+    c.globalCompositeOperation = 'screen';
+    c.globalAlpha = 0.5;
+    c.drawImage(sn, Math.round((rnd(21) - 10) * k), Math.round((rnd(7) - 3) * k));
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+  }
+  if (el.fxShake.checked && P(0.05)) {
+    snapFX();
+    const m = Math.round(12 * k), dx = Math.round((rnd(21) - 10) * k), dy = Math.round((rnd(13) - 6) * k);
+    c.drawImage(sn, m + dx, m + dy, W - 2 * m, H - 2 * m, 0, 0, W, H);
+  }
+  if (el.fxFlicker.checked && P(0.1)) {
+    c.globalAlpha = 0.25 + Math.random() * 0.4;
+    c.fillStyle = '#000';
+    c.fillRect(0, rnd(H - 10), W, 6 + rnd(30));
+    c.globalAlpha = 1;
+  }
+  if (el.fxPix.checked && P(0.08)) {
+    snapFX();
+    const s = 4 + rnd(8), y = rnd(H - 20), hh = Math.min(20 + rnd(120), H - y), gw = Math.max(1, Math.ceil(W / s)), g2 = Math.max(1, Math.ceil(hh / s));
+    cc.globalCompositeOperation = 'source-over';
+    cc.clearRect(0, 0, W, H);
+    cc.drawImage(sn, 0, y, W, hh, 0, 0, gw, g2);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(ch, 0, 0, gw, g2, 0, y, gw * s, g2 * s);
+  }
+  if (el.fxSlice.checked && P(0.08)) {
+    snapFX();
+    const n = 3 + rnd(6);
+    for (let i = 0; i < n; i++) { const w = Math.round((6 + rnd(40)) * k), x = rnd(Math.max(1, W - w)), dy = Math.round((rnd(41) - 20) * k); c.drawImage(sn, x, 0, w, H, x, dy, w, H); }
+  }
+  if (el.fxScan.checked) {
+    c.fillStyle = 'rgba(0,0,0,' + (0.12 + 0.25 * Math.min(1, f)) + ')';
+    const stp = Math.max(2, Math.round(3 * k)), lh = Math.max(1, Math.round(k));
+    for (let y = 0; y < H; y += stp) c.fillRect(0, y, W, lh);
+  }
+  if (el.fxInvert.checked && P(0.03)) {
+    c.globalCompositeOperation = 'difference';
+    c.fillStyle = '#fff';
+    c.fillRect(0, rnd(H - 40), W, 20 + rnd(200));
+    c.globalCompositeOperation = 'source-over';
+  }
+  if (el.fxGhost.checked) { if (gh.width !== W || gh.height !== H) { gh.width = W; gh.height = H; } gc.clearRect(0, 0, W, H); gc.drawImage(out, 0, 0); }
+  c.restore();
+}
+
+let mvBg = null, scMask = null, scMc = null, scBig = null, scBc = null, scDim = [256, 240], scN = 0, scCache = null;
+const BGSPAN = 0.5;
+let mvOk = null, scLock = null, scLast = null, scAutoKey = null, scAutoScore = 0;
+const scMv = {}, scPrev = {};
+const SNAPX = [256, 320, 368, 384, 512, 640], SNAPY = [240, 256, 480, 512];
+const snapUp = (v, o) => o.find(x => x >= v) || o[o.length - 1];
+const pctl = (a, p) => { if (!a.length) return 0; const b = Float32Array.from(a).sort(); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; };
+function scanScene(dv) {
+  const els = [];
+  let env = null;
+  for (let a = CODE_LO; a < RAM_SIZE - 52; a += 4) {
+    const w0 = dv.getUint32(a, true), len = w0 >>> 24;
+    if (len < 2 || len > 12 || !okNext(w0 & 0xFFFFFF)) continue;
+    const cmd = dv.getUint32(a + 4, true) >>> 24;
+    if (cmd >= 0xE1 && cmd <= 0xE6 && len <= 6) {
+      let e3 = -1, e4 = -1, e5 = -1;
+      for (let q = 1; q <= len; q++) {
+        const v = dv.getUint32(a + q * 4, true), c = v >>> 24, p = v & 0xFFFFFF;
+        if (c === 0xE3) e3 = p; else if (c === 0xE4) e4 = p; else if (c === 0xE5) e5 = p;
+      }
+      if (e3 >= 0 && e4 >= 0) {
+        const x0 = e3 & 0x3FF, y0 = (e3 >> 10) & 0x3FF, w = (e4 & 0x3FF) - x0 + 1, h = ((e4 >> 10) & 0x3FF) - y0 + 1;
+        if (w >= 200 && w <= 700 && h >= 100 && h <= 520 && (!env || w * h > env.w * env.h)) {
+          env = {w, h, sx: e5 >= 0 ? ((e5 & 0x7FF) << 21 >> 21) - x0 : 0, sy: e5 >= 0 ? (((e5 >> 11) & 0x7FF) << 21 >> 21) - y0 : 0};
+        }
+      }
+      continue;
+    }
+    if (cmd >= 0x20 && cmd < 0x40) {
+      if (primSize(cmd) !== len) continue;
+      const vi = vertIdx(cmd), v = [];
+      let ok = true;
+      for (const w of vi) {
+        const x = dv.getInt16(a + w * 4, true), y = dv.getInt16(a + w * 4 + 2, true);
+        if (Math.abs(x) > 1200 || Math.abs(y) > 700) { ok = false; break; }
+        v.push(x, y);
+      }
+      if (!ok) continue;
+      const tex = (cmd & 4) !== 0;
+      const key = tex ? 'p' + ((dv.getUint32(a + (vi[1] + 1) * 4, true) >>> 16) & 0x1FF) : 'f';
+      els.push({key, v});
+    } else if (cmd >= 0x60 && cmd < 0x80) {
+      if (spSize(cmd) !== len) continue;
+      const x = dv.getInt16(a + 8, true), y = dv.getInt16(a + 10, true);
+      if (Math.abs(x) > 1200 || Math.abs(y) > 700) continue;
+      const sz = (cmd >> 3) & 3, tex = (cmd & 4) !== 0;
+      let w = 1, h = 1;
+      if (sz === 0) { const s = dv.getUint32(a + (tex ? 16 : 12), true); w = s & 0xFFFF; h = s >>> 16; }
+      else if (sz === 2) { w = 8; h = 8; }
+      else if (sz === 3) { w = 16; h = 16; }
+      if (w > 1024 || h > 512) continue;
+      const key = tex ? 'c' + (dv.getUint32(a + 12, true) >>> 16) : 'f';
+      els.push({key, v: [x, y, x + w, y, x, y + h, x + w, y + h]});
+    }
+  }
+  return {els, env};
+}
+function sceneDV() {
+  const hp = heapNow();
+  if (link.ok && hp) return new DataView(hp.buffer, hp.byteOffset + link.ram, RAM_SIZE);
+  try {
+    const st = readState(), o = offsets(st);
+    if (o) return new DataView(st.buffer, st.byteOffset + o.R, RAM_SIZE);
+  } catch (e) {}
+  return null;
+}
+function sceneFilter(bgMode) {
+  if (!scCache || scN++ % (link.ok ? 2 : 4) === 0) {
+    const dv = sceneDV();
+    if (dv) scCache = scanScene(dv);
+  }
+  const S = scCache;
+  if (!S) { lastMsg = 'ONLY MODE - CANNOT READ RAM'; return; }
+  if (!S.els.length) { lastMsg = 'ONLY MODE - NO GRAPHIC PACKETS FOUND'; return; }
+  const gs = new Map(), xs = [], ys = [];
+  for (const e of S.els) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < e.v.length; i += 2) {
+      x0 = Math.min(x0, e.v[i]); x1 = Math.max(x1, e.v[i]);
+      y0 = Math.min(y0, e.v[i + 1]); y1 = Math.max(y1, e.v[i + 1]);
+    }
+    e.bb = [x0, y0, x1, y1];
+    e.area = (x1 - x0) * (y1 - y0);
+    xs.push(x1); ys.push(y1);
+    let g = gs.get(e.key);
+    if (!g) gs.set(e.key, g = {x0: 1e9, x1: -1e9, area: 0, n: 0, sx: 0});
+    g.x0 = Math.min(g.x0, x0); g.x1 = Math.max(g.x1, x1); g.area += e.area; g.n++; g.sx += (x0 + x1) / 2;
+  }
+  let DW, DH, SX = 0, SY = 0;
+  if (S.env) { DW = S.env.w; DH = S.env.h; SX = S.env.sx; SY = S.env.sy; }
+  else {
+    scDim[0] = Math.max(scDim[0], snapUp(pctl(xs, 0.99), SNAPX));
+    scDim[1] = Math.max(scDim[1], snapUp(pctl(ys, 0.99), SNAPY));
+    DW = scDim[0]; DH = scDim[1];
+  }
+  const full = DW * DH, bg = new Set();
+  for (const [k, g] of gs) if (k !== 'f' && (g.x1 - g.x0) > DW * BGSPAN && g.area > full * 0.08) bg.add(k);
+  const held = padHeld.size > 0;
+  let best = null, bestScore = 0;
+  for (const [k, g] of gs) {
+    if (k === 'f' || bg.has(k) || g.area < full * 0.003) continue;
+    const cx = g.sx / g.n;
+    scMv[k] = (scMv[k] || 0) * 0.95 + (held && scPrev[k] !== undefined ? Math.min(30, Math.abs(cx - scPrev[k])) : 0);
+    scPrev[k] = cx;
+    const sc = Math.min(g.area, full * 0.5) * (1 + scMv[k]) * (1 - Math.abs(cx - DW / 2) / DW * 0.5);
+    if (sc > bestScore) { bestScore = sc; best = k; }
+  }
+  if (best !== null) {
+    if (scAutoKey === null || !gs.has(scAutoKey) || bestScore > scAutoScore * 1.5) { scAutoKey = best; scAutoScore = bestScore; }
+    else scAutoScore = scAutoScore * 0.9 + bestScore * 0.1;
+  }
+  const locked = scLock && [...scLock].some(k => gs.has(k));
+  const player = locked ? scLock : new Set(scAutoKey !== null ? [scAutoKey] : []);
+  scLast = {S, bg, DW, DH, SX, SY};
+  if (!scMask) { scMask = mk(); scMc = scMask.getContext('2d'); }
+  if (scMask.width !== DW || scMask.height !== DH) { scMask.width = DW; scMask.height = DH; }
+  const m = scMc;
+  m.setTransform(1, 0, 0, 1, 0, 0);
+  m.clearRect(0, 0, DW, DH);
+  m.setTransform(1, 0, 0, 1, SX, SY);
+  m.lineWidth = 1.5;
+  m.lineJoin = 'round';
+  const drawPoly = (e, col) => {
+    const v = e.v;
+    m.fillStyle = col; m.strokeStyle = col;
+    m.beginPath();
+    m.moveTo(v[0], v[1]); m.lineTo(v[2], v[3]);
+    if (v.length === 8) { m.lineTo(v[6], v[7]); m.lineTo(v[4], v[5]); } else m.lineTo(v[4], v[5]);
+    m.closePath(); m.fill(); m.stroke();
+  };
+  const isBg = e => bg.has(e.key) || (e.key === 'f' && e.area > full * 0.25);
+  let nb = 0, no = 0, np = 0;
+  for (const e of S.els) if (isBg(e)) { drawPoly(e, '#0000ff'); nb++; }
+  for (const e of S.els) if (!isBg(e) && !player.has(e.key)) { drawPoly(e, '#00ff00'); no++; }
+  for (const e of S.els) if (!isBg(e) && player.has(e.key)) { drawPoly(e, '#ff0000'); np++; }
+  m.setTransform(1, 0, 0, 1, 0, 0);
+  if (!scBig || scBig.width !== W || scBig.height !== H) { scBig = mk(); scBig.width = W; scBig.height = H; scBc = scBig.getContext('2d', {willReadFrequently: true}); }
+  scBc.clearRect(0, 0, W, H);
+  scBc.imageSmoothingEnabled = false;
+  scBc.drawImage(scMask, 0, 0, DW, DH, 0, 0, W, H);
+  const md = scBc.getImageData(0, 0, W, H).data;
+  const img = oc.getImageData(0, 0, W, H), d = img.data;
+  if (!mvBg || mvBg.length !== d.length) { mvBg = new Uint8ClampedArray(d.length); mvOk = new Uint8Array(d.length >> 2); }
+  for (let i = 0; i < d.length; i += 4) {
+    let c = 0;
+    if (md[i + 3] > 96) c = md[i] > 128 ? 1 : md[i + 1] > 128 ? 2 : 3;
+    const j = i >> 2;
+    if (bgMode) {
+      if (c === 1 || c === 2) {
+        if (mvOk[j]) { d[i] = mvBg[i]; d[i + 1] = mvBg[i + 1]; d[i + 2] = mvBg[i + 2]; }
+        else { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; }
+      } else { mvBg[i] = d[i]; mvBg[i + 1] = d[i + 1]; mvBg[i + 2] = d[i + 2]; mvOk[j] = 1; }
+    } else if (c !== 1) {
+      mvBg[i] = d[i]; mvBg[i + 1] = d[i + 1]; mvBg[i + 2] = d[i + 2]; mvOk[j] = 1;
+      d[i] = 0; d[i + 1] = 0; d[i + 2] = 0;
+    } else if (mvOk[j] && Math.abs(d[i] - mvBg[i]) + Math.abs(d[i + 1] - mvBg[i + 1]) + Math.abs(d[i + 2] - mvBg[i + 2]) < 60) {
+      d[i] = 0; d[i + 1] = 0; d[i + 2] = 0;
+    }
+  }
+  oc.putImageData(img, 0, 0);
+  lastMsg = (bgMode ? 'ONLY BG' : 'ONLY SPRITE') + ' - PLAYER ' + np + ' - BG ' + nb + ' - OTHER ' + no + ' - KEYS ' + [...player].join(',') + (locked ? ' (LOCKED)' : ' (AUTO)') + ' - GRID ' + DW + 'x' + DH;
+}
+function render() {
+  const src = emu && emu.canvas;
+  if (!src || !src.width || !src.height) return;
+  const any = ['fxTear','fxSmear','fxBlock','fxRgb','fxBleed','fxShake','fxFlicker','fxInvert','fxPix','fxGhost','fxSlice','fxScan'].some(id => el[id].checked);
+  const show = el.fxLayer.checked && any && +el.fxAmt.value > 0;
+  if (snapReq && !show) { snapReq = false; savePng(src); }
+  const f = el.fxAmt.value / 50, g = clamp(el.fxAmt.value / 100, 0.05, 1);
+  const gated = show && !rec && !wc;
+  if (gated && !chance(g)) { out.style.display = 'none'; return; }
+  out.style.display = show ? 'block' : 'none';
+  if (!show && !rec && !wc) return;
+  if (src.width !== W || src.height !== H) sizeAll(src.width, src.height);
+  oc.globalCompositeOperation = 'source-over';
+  oc.globalAlpha = 1;
+  oc.drawImage(src, 0, 0);
+  snapped = false;
+  if (show) applyFX(gated ? f / g : f);
+  if (snapReq && show) { snapReq = false; savePng(out); }
+  if (show && (!out.style.width || placeN++ % 20 === 0)) {
+    const a = src.getBoundingClientRect(), b = el.stage.getBoundingClientRect();
+    out.style.left = (a.left - b.left) + 'px';
+    out.style.top = (a.top - b.top) + 'px';
+    out.style.width = a.width + 'px';
+    out.style.height = a.height + 'px';
+  }
+  if (rec || wc) {
+    updateCrop();
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = 'high';
+    const ch2 = cropB - cropT + 1;
+    if (cropT >= 0 && ch2 >= H * 0.6 && ch2 < H) rctx.drawImage(out, 0, cropT, W, ch2, 0, 0, rc.width, rc.height);
+    else rctx.drawImage(out, 0, 0, rc.width, rc.height);
+  }
+  if (wc) wcFrame();
+}
+
+const lb = mk(), lbc = lb.getContext('2d', {willReadFrequently: true});
+let cropT = -1, cropB = -1, cropN = 0;
+function updateCrop() {
+  if (cropN++ % 10) return;
+  if (lb.width !== 16 || lb.height !== H) { lb.width = 16; lb.height = H; }
+  lbc.drawImage(out, 0, 0, 16, H);
+  const d = lbc.getImageData(0, 0, 16, H).data;
+  let t = -1, b = -1;
+  for (let y = 0; y < H; y++) {
+    let s = 0;
+    for (let x = 0; x < 16; x++) { const i = (y * 16 + x) * 4; s += d[i] + d[i + 1] + d[i + 2]; }
+    if (s > 16 * 24) { if (t < 0) t = y; b = y; }
+  }
+  if (t < 0) return;
+  cropT = cropT < 0 ? t : Math.min(cropT, t);
+  cropB = cropB < 0 ? b : Math.max(cropB, b);
+}
+const FRAME_MS = 1000 / 60;
+let lastT = performance.now(), acc = 0;
+let slowRun = 0, safeUntil = 0, coolUntil = 0;
+function safeMode() {
+  chaos = false;
+  burstRun++;
+  riskMul = 0.1;
+  safeUntil = ticks + 900;
+  ['code','data','blk','ot','env','gte','mtx','vert'].forEach(t => setTarget(t, 0));
+  el.preset.value = '';
+  lastMsg = rescue() ? 'SAFE MODE - ROLLED BACK, HEAVY TARGETS CUT' : 'SAFE MODE - HEAVY TARGETS CUT';
+}
+function loop(t) {
+  requestAnimationFrame(loop);
+  const raw = t - lastT, dt = Math.min(100, raw);
+  lastT = t;
+  if (!running) return;
+  if (raw > 120) slowRun++; else if (raw < 40) slowRun = Math.max(0, slowRun - 1);
+  if (slowRun >= 3) { slowRun = 0; safeMode(); }
+  fpsCount++;
+  const fs0 = performance.now();
+  render();
+  acc += dt;
+  let n = 0;
+  while (acc >= FRAME_MS && n < 2 && performance.now() - fs0 < 12) { tick(); acc -= FRAME_MS; n++; }
+  if (acc > FRAME_MS * 2) acc = 0;
+}
+
+function toggleChaos() {
+  chaos = false;
+  chaosTick = 0;
+}
+async function burst() {
+  const id = ++burstRun;
+  for (let i = 0; i < 5; i++) {
+    if (id !== burstRun) return;
+    pulse(1);
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+function restoreClean() {
+  if (!running || !gm) { if (curFile) crashReload(); else lastMsg = 'NO DISC LOADED'; return; }
+  if (!clean) { lastMsg = 'NOTHING TO RESTORE YET'; return; }
+  checkpoint(0);
+  burstRun++;
+  if (chaos) toggleChaos();
+  try { gm.loadState(clean); } catch (e) { fatal('RESTORE FAILED - RECOVERING'); return; }
+  dirty = false; snap = null;
+  revive(); resetWatch();
+  guardUntil = ticks + 300;
+  enforce = null;
+  lastMsg = 'RESTORED TO THE LAST GOOD STEP - sliders kept';
+}
+function hardReset() {
+  burstRun++;
+  zeroAll();
+  el.mode.value = 'random';
+  el.preset.value = '';
+  el.audEnable.checked = false;
+  el.audMode.value = '';
+  el.audInt.value = 0;
+  el.audInt.nextElementSibling.textContent = '0';
+  audHit = 0; gapLeft = 0; stutLeft = 0; mixLeft = 0;
+  routeAudio();
+  if (chaos) toggleChaos();
+  let ok = false;
+  if (running && gm) { try { gm.restart(); ok = true; } catch (e) {} }
+  if (!ok) {
+    if (!curFile) { lastMsg = 'NO DISC LOADED'; return; }
+    running = false;
+    lastMsg = 'RESET - REBOOTING DISC...';
+    stashDisc(curFile, false).then(() => location.reload()).catch(() => { lastMsg = 'RESET FAILED - RELOAD THE PAGE'; });
+    return;
+  }
+  dirty = false; snap = null; clean = null; ticks = 0; guardUntil = 0; riskMul = 1; safeUntil = 0; coolUntil = 0; slowRun = 0;
+  undoStack.length = 0; el.btnUndo.disabled = true;
+  seenVideo = false; link.ok = false; link.gte = -1; spuOff = 0;
+  linkTries = 0;
+  for (const k in tmul) delete tmul[k];
+  revive(); resetWatch();
+  enforce = null;
+  lastMsg = 'GAME RESET - sliders and audio FX set to 0';
+}
+
+const TARGETS = ['gfx','pal','tex','code','data','spu','gte','mtx','vert','prim','ot','spr','env','fb','blk','vox','rev'];
+const PRESETS = {
+  gentle:    {mode:'drift',    gfx:25, pal:20},
+  pixelrot:  {mode:'nibble',   gfx:55, tex:35},
+  vramflood: {mode:'cluster',  gfx:85, pal:40},
+  acid:      {mode:'chan',     gfx:40, pal:80},
+  texmelt:   {mode:'melt',     tex:70, pal:40},
+  texstorm:  {mode:'random',   tex:85, pal:50},
+  shear:     {mode:'shear',    gfx:70, tex:40},
+  mirror:    {mode:'mirror',   gfx:60, tex:50},
+  invert:    {mode:'invert',   gfx:55, tex:45, pal:30},
+  vertspaz:  {mode:'random',   vert:70, mtx:20},
+  polyshred: {mode:'random',   prim:75, vert:30},
+  matrix:    {mode:'random',   mtx:65, gte:20},
+  camera:    {mode:'random',   gte:70, mtx:25},
+  otcut:     {mode:'random',   ot:55, prim:30},
+  geometry:  {mode:'random',   vert:45, mtx:30, prim:40},
+  audio:     {mode:'random',   spu:60},
+  datarot:   {mode:'bitflip',  data:55, tex:25},
+  codecrash: {mode:'bitflip',  code:45, data:20},
+  meltdown:  {mode:'melt',     gfx:50, tex:50, vert:35, prim:40, gte:30},
+  sprstorm:  {mode:'random',   spr:70, fb:30},
+  sprshred:  {mode:'random',   spr:90},
+  envbreak:  {mode:'random',   env:60},
+  gpuwreck:  {mode:'random',   env:50, spr:50, prim:50, ot:30},
+  fbstorm:   {mode:'random',   fb:75},
+  fbshear:   {mode:'shear',    fb:70, pal:25},
+  blockrot:  {mode:'random',   blk:45, data:15},
+  quake:     {mode:'random',   blk:60, data:40, code:20},
+  voxwarp:   {mode:'random',   vox:65},
+  reverbhell:{mode:'random',   rev:70, vox:25},
+  soundmelt: {mode:'random',   spu:50, vox:40, rev:40},
+  pixelsort: {mode:'sort',     gfx:60, fb:55},
+  sinewave:  {mode:'wave',     gfx:55, fb:60, tex:30},
+  bitrot16:  {mode:'rot16',    gfx:50, tex:45, pal:30},
+  ramshred:  {mode:'random',   blk:70, data:30, mtx:25},
+  softstatic:{mode:'bitflip',  gfx:15, tex:15},
+  paldrift:  {mode:'drift',    pal:60, gfx:15},
+  chanswap:  {mode:'chan',     gfx:55, fb:40, pal:20},
+  xorstorm:  {mode:'xor',      gfx:60, tex:50},
+  poster:    {mode:'poster',   gfx:60, tex:60},
+  tiletrip:  {mode:'tile',     gfx:60, tex:50},
+  rollrows:  {mode:'roll',     fb:65, gfx:30},
+  brightburn:{mode:'bright',   gfx:60, tex:40, pal:20},
+  stripes:   {mode:'stripe',   gfx:65, fb:40},
+  blitflood: {mode:'blit',     fb:70, tex:30},
+  smeardrag: {mode:'smear',    fb:60, tex:30},
+  ghostecho: {mode:'blit',     fb:65, gfx:30, ot:30, env:25},
+  sortstorm: {mode:'sort',     tex:60, gfx:40},
+  wavemelt:  {mode:'wave',     tex:60, pal:30, fb:30},
+  worldflip: {mode:'random',   mtx:55, vert:30},
+  spaghetti: {mode:'random',   vert:85},
+  zoomwarp:  {mode:'random',   gte:55, mtx:15},
+  uvscramble:{mode:'random',   prim:60, tex:30},
+  colorriot: {mode:'random',   prim:50, pal:50, gfx:20},
+  spritedrift:{mode:'drift',   spr:50},
+  hudbreak:  {mode:'random',   spr:70, env:30},
+  cropwreck: {mode:'random',   env:75},
+  ghostscene:{mode:'random',   ot:40, vert:20},
+  ramstutter:{mode:'bitflip',  blk:35, data:25},
+  opcoderot: {mode:'drift',    code:30, data:15},
+  pitchchaos:{mode:'random',   vox:80},
+  echocave:  {mode:'random',   rev:85},
+  crunchaudio:{mode:'random',  spu:75, vox:35},
+  slowburn:  {mode:'drift',    gfx:20, pal:20, tex:20, vert:15},
+  visualriot:{mode:'random',   gfx:70, pal:50, tex:60, fb:50},
+  dreamlogic:{mode:'melt',     vert:40, tex:50, gte:25, pal:30},
+  nightmare: {mode:'random',   gfx:40, pal:40, tex:40, vert:50, mtx:40, prim:50, ot:30, spr:40, env:30},
+  grayrot:   {mode:'gray',     gfx:60, tex:40},
+  stretch:   {mode:'stretch',  gfx:55, fb:45},
+  upside:    {mode:'vflip',    gfx:50, fb:50},
+  bleedout:  {mode:'bleed',    gfx:55, pal:25, fb:40},
+  hollow:    {mode:'vflip',    tex:55, pal:30, spu:25},
+  filtercollapse:{mode:'adfilt', spu:70},
+  shiftcrush:{mode:'adshift',  spu:60, vox:20},
+  nibblecut: {mode:'nibcut',   spu:65, rev:20},
+  ghostchoir:{mode:'adfilt',   spu:40, vox:45, rev:50},
+  total:     {mode:'random',   gfx:60, pal:35, tex:40, code:20, data:25, spu:30, gte:30, mtx:30, vert:30, prim:40, ot:25, spr:30, env:25, fb:30, blk:20, vox:25, rev:25},
+  mixedbag:  {n:'Mixed Bag',       mode:'mix',     gfx:50, tex:40, fb:40},
+  cursedmix: {n:'Cursed Mix',      mode:'mix',     gfx:35, pal:30, tex:35, vert:30, prim:30, spr:25, spu:30, vox:30, rev:25, fb:30},
+  deepfry:   {n:'Deep Fry',        mode:'xor',     gfx:75, pal:70, tex:60, fb:50},
+  palshred:  {n:'Palette Shred',   mode:'cluster', pal:70, tex:30},
+  codemelt:  {n:'Code Melt',       mode:'melt',    code:25, gfx:30},
+  xorcode:   {n:'XOR Code',        mode:'xor',     code:30, data:20, gfx:30},
+  rotvert:   {n:'Rotated Verts',   mode:'rot16',   vert:50, tex:40},
+  mirrorgeo: {n:'Mirror Geometry', mode:'mirror',  vert:40, prim:40, mtx:20},
+  sortprim:  {n:'Sorted Polygons', mode:'sort',    prim:50, fb:40, tex:30},
+  stretchcam:{n:'Stretch Camera',  mode:'stretch', gte:45, tex:35},
+  wavegte:   {n:'Wave Camera',     mode:'wave',    gte:35, mtx:30, fb:40},
+  tilesprite:{n:'Tiled Sprites',   mode:'tile',    spr:55, fb:40},
+  posterhud: {n:'Poster HUD',      mode:'poster',  spr:50, env:25, pal:40},
+  blitprim:  {n:'Blit Polygons',   mode:'blit',    prim:55, ot:30, tex:35},
+  invertspr: {n:'Inverted Sprites',mode:'invert',  spr:45, prim:35},
+  brightvox: {n:'Bright Voices',   mode:'bright',  vox:50, gfx:40, pal:30},
+  grayaudio: {n:'Gray Audio',      mode:'gray',    spu:45, rev:30, tex:40},
+  smearcode: {n:'Smeared Code',    mode:'smear',   code:20, blk:25, fb:40},
+  rollmem:   {n:'Rolling Memory',  mode:'roll',    blk:50, data:25, gfx:30},
+  bleedspu:  {n:'Bleeding Sound',  mode:'bleed',   spu:40, rev:40, pal:35},
+  vflipworld:{n:'Flipped World',   mode:'vflip',   mtx:45, gte:30, ot:20},
+  scrambleram:{n:'Scrambled RAM',  mode:'scramble',blk:55, tex:40, data:20},
+  stripeenv: {n:'Striped Env',     mode:'stripe',  env:50, fb:45},
+  nibbleverts:{n:'Nibble Verts',   mode:'nibble',  vert:45, prim:35, tex:40},
+  bitflipgte:{n:'Flipped Camera',  mode:'bitflip', gte:35, mtx:25, vert:25},
+  warpvault: {n:'Warp Vault',      mode:'adshift', spu:35, vox:55, rev:30},
+  cutvox:    {n:'Cut Voices',      mode:'nibcut',  vox:60, spu:30},
+  ghostlimb: {n:'Ghost Limbs',     mode:'drift',   vert:30, ot:35, prim:25, mtx:15},
+  hardwire:  {n:'Hard Wire',       mode:'random',  code:35, data:30, blk:30, gte:20, mtx:20},
+  sinevert:  {n:'Sine Verts',      mode:'wave',    vert:60, prim:30},
+  tornfb:    {n:'Torn Screen',     mode:'shear',   fb:60, env:30, spr:30},
+  colorbomb: {n:'Color Bomb',      mode:'chan',    tex:60, pal:70, prim:35},
+  rebootloop:{n:'Reboot Loop',     mode:'melt',    ot:45, env:40, blk:30, spr:25},
+  memleak:   {n:'Memory Leak',     mode:'smear',   blk:40, data:35, tex:30},
+  mosaicrot: {n:'Mosaic Rot',      mode:'pixelate',gfx:60, tex:45, fb:30},
+  softmosaic:{n:'Soft Mosaic',     mode:'pixelate',gfx:25, fb:20},
+  dithercrawl:{n:'Dither Crawl',   mode:'dither',  gfx:65, tex:50, pal:20},
+  ghostdrift:{n:'Ghost Drift',     mode:'ghost',   gfx:55, fb:50, tex:30},
+  ghostpoly: {n:'Ghost Polygons',  mode:'ghost',   prim:35, vert:20, gfx:30},
+  rgbsplit:  {n:'RGB Split',       mode:'rgbshift',gfx:60, fb:55, tex:30},
+  rgbcam:    {n:'RGB Camera',      mode:'rgbshift',gte:25, fb:50, tex:30},
+  slicewarp: {n:'Slice Warp',      mode:'vslice',  gfx:55, fb:55, tex:25},
+  slicecam:  {n:'Slice Camera',    mode:'vslice',  gte:25, fb:50},
+  mosaicspr: {n:'Mosaic Sprites',  mode:'pixelate',spr:40, fb:40},
+  glitchparade:{n:'Glitch Parade', mode:'mix',     gfx:60, tex:50, fb:50, pal:30, prim:20},
+    stablefry: {n:'Stable Fry',      mode:'mix',     gfx:50, tex:40, pal:30, fb:40},
+  databend:  {n:'Databend',        mode:'random',  tex:40, gfx:30, blk:20, data:15},
+  hexedit:   {n:'Hex Edit',        mode:'bitflip', tex:45, pal:30, gfx:25, data:20},
+  rawimport: {n:'Raw Import',      mode:'rot16',   gfx:55, tex:50, fb:30},
+  echobend:  {n:'Echo Bend',       mode:'ghost',   gfx:60, fb:55, tex:40},
+  reverbimg: {n:'Reverb Image',    mode:'bleed',   gfx:55, tex:45, fb:40},
+  bitcrushimg:{n:'Bitcrush Image', mode:'poster',  gfx:60, tex:55, pal:30},
+  wrongheader:{n:'Wrong Header',   mode:'shear',   tex:60, fb:50, gfx:30},
+  bufferunder:{n:'Buffer Underrun',mode:'smear',   fb:65, tex:30, blk:15},
+  compressrot:{n:'Compression Rot',mode:'pixelate',gfx:45, tex:50, pal:25},
+  sortbend:  {n:'Sort Bend',       mode:'sort',    gfx:55, tex:55, fb:45},
+  filterbend:{n:'Filter Bend',     mode:'wave',    gfx:50, tex:55, fb:50, pal:25},
+  byteswap:  {n:'Byte Swap',       mode:'scramble',tex:55, gfx:40, fb:40, data:15},
+  xorkey:    {n:'XOR Key',         mode:'xor',     tex:60, gfx:50, pal:40},
+  nullfill:  {n:'Null Fill',       mode:'cluster', tex:35, gfx:30, blk:25},
+  bitshiftimg:{n:'Bit Shift',      mode:'rot16',   tex:55, pal:45, gfx:35},
+  ramdump:   {n:'RAM Dump',        mode:'random',  tex:40, gfx:40, blk:25, data:25},
+  noskin:  {n:'No Skin',        mode:'smear',   fb:70, tex:40, gfx:35, ot:15},
+  pframedrip:{n:'P-Frame Drip',    mode:'melt',    fb:65, gfx:45, tex:35},
+  macroblock:{n:'Macroblock',      mode:'tile',    fb:60, tex:50, gfx:40},
+  packetloss:{n:'Packet Loss',     mode:'blit',    fb:60, tex:45, gfx:35, prim:15},
+  glitchrouter:{n:'Glitch Router', mode:'mix',     gfx:45, tex:45, fb:45, pal:30, data:15, blk:15}
+};
+
+(() => {
+  const AUD = ['spu', 'vox', 'rev'];
+  Object.keys(PRESETS).forEach(k => {
+    const p = PRESETS[k];
+    const hadAudio = AUD.reduce((s, t) => s + (p[t] || 0), 0) > 0 && !['total', 'cursedmix'].includes(k);
+    AUD.forEach(t => delete p[t]);
+    if (hadAudio || !TARGETS.some(t => p[t] > 0)) delete PRESETS[k];
+  });
+  Array.from(el.preset.options).forEach(o => { if (o.value && !PRESETS[o.value]) o.remove(); });
+})();
+Object.keys(PRESETS).forEach(k => {
+  if (el.preset.querySelector('option[value="' + k + '"]')) return;
+  const o = document.createElement('option');
+  o.value = k;
+  o.textContent = PRESETS[k].n || (k.charAt(0).toUpperCase() + k.slice(1));
+  el.preset.appendChild(o);
+});
+
+const seen = {};
+let enforce = null;
+const syncSeen = () => TARGETS.forEach(t => { seen[t] = el[t + 'Amt'].value; });
+syncSeen();
+
+function setTarget(t, v) {
+  const s = el[t + 'Amt'];
+  s.value = v;
+  s.nextElementSibling.textContent = s.value;
+  seen[t] = s.value;
+  lastVal[t] = +s.value;
+  el[t + 'On'].checked = true;
+}
+function zeroAll() {
+  TARGETS.forEach(t => setTarget(t, 0));
+}
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  checkpoint(0);
+  el.mode.value = p.mode || 'random';
+  const want = {};
+  const prevV = {};
+  TARGETS.forEach(t => { prevV[t] = +el[t + 'Amt'].value; want[t] = true; setTarget(t, p[t] || 0); });
+  if (running) TARGETS.forEach(t => { if (prevV[t] > 0 || (jr[t] && jr[t].length) || (vj[t] && vj[t].n) || (t === 'spu' && spj.size)) healTarget(t, 1); });
+  enforce = {until: performance.now() + 1500, want};
+  prevParams = readParams();
+  el.preset.value = name;
+  el.upName.value = '';
+  el.upName.title = '';
+  if (running) { sinceRisk = 0; pulse(1); }
+  lastMsg = 'PRESET ' + name.toUpperCase() + ' - MOVED: ' + (TARGETS.filter(t => (p[t] || 0) > 0).join(' ') || 'VIEW ONLY');
+}
+
+setInterval(() => {
+  TARGETS.forEach(t => {
+    const s = el[t + 'Amt'];
+    if (s.value !== seen[t]) {
+      seen[t] = s.value;
+      el.preset.value = '';
+      el[t + 'On'].checked = true;
+      if (enforce) enforce.want[t] = true;
+    }
+  });
+  if (enforce) {
+    if (performance.now() < enforce.until) TARGETS.forEach(t => { el[t + 'On'].checked = enforce.want[t]; });
+    else enforce = null;
+  }
+}, 50);
+
+const PARAM_IDS = [...TARGETS.flatMap(t => [t + 'Amt', t + 'On']), 'mode'];
+const undoStack = [];
+let lastCk = 0, prevParams = null;
+const readParams = () => Object.fromEntries(PARAM_IDS.map(id =>
+  [id, el[id].type === 'checkbox' ? el[id].checked : el[id].value]));
+function writeParams(p) {
+  enforce = null;
+  PARAM_IDS.forEach(id => {
+    if (el[id].type === 'checkbox') el[id].checked = p[id];
+    else {
+      el[id].value = p[id];
+      const v = el[id].nextElementSibling;
+      if (el[id].type === 'range' && v && v.classList.contains('val')) v.textContent = el[id].value;
+    }
+  });
+  syncSeen();
+  TARGETS.forEach(t => { lastVal[t] = +el[t + 'Amt'].value; });
+}
+function checkpoint(gap = 1500, params) {
+  if (!running || !gm) return;
+  const now = performance.now();
+  if (gap && now - lastCk < gap) return;
+  if (seenVideo && uniTicks > 120) return;
+  try {
+    undoStack.push({s: readState(), p: params || readParams(), t: ticks});
+    if (undoStack.length > 150) undoStack.shift();
+    lastCk = now;
+    el.btnUndo.disabled = false;
+  } catch (e) {}
+}
+function undo(chain) {
+  if (!chain) undoChain = 0;
+  if (!running || !gm) { lastMsg = 'NO DISC LOADED'; return; }
+  const e = undoStack.pop();
+  if (!e) { lastMsg = 'NOTHING TO UNDO'; return; }
+  burstRun++;
+  if (chaos) toggleChaos();
+  try { gm.loadState(e.s); } catch (err) { lastMsg = 'UNDO FAILED'; return; }
+  writeParams(e.p);
+  el.preset.value = '';
+  prevParams = readParams();
+  revive(); resetWatch();
+  guardUntil = ticks + 300;
+  undoWatch = ticks + 150;
+  el.btnUndo.disabled = !undoStack.length;
+  lastMsg = 'UNDO - ' + undoStack.length + ' LEFT';
+}
+function onParam(e) {
+  if (!PARAM_IDS.includes(e.target.id)) return;
+  if (e.type === 'change' && e.target.type === 'range') return;
+  checkpoint(400, prevParams);
+  prevParams = readParams();
+}
+prevParams = readParams();
+el.drawer.addEventListener('input', onParam, true);
+el.drawer.addEventListener('change', onParam, true);
+el.preset.addEventListener('change', () => applyPreset(el.preset.value));
+el.btnUndo.onclick = () => undo();
+
+function stdFrom(d) {
+  if (!d || typeof d !== 'object') return null;
+  const o = {mode: typeof d.mode === 'string' && d.mode ? d.mode : 'random', v: {}, on: {}};
+  const vals = d.values || d.v || {};
+  const ons = d.on || {};
+  TARGETS.forEach(t => {
+    let val = vals[t];
+    if (val === undefined) val = d[t + 'Amt'];
+    if (val === undefined) val = 0;
+    let flag = ons[t];
+    if (flag === undefined) flag = d[t + 'On'];
+    o.v[t] = clamp(Math.round(+val) || 0, 0, 100);
+    o.on[t] = flag !== false;
+  });
+  return o;
+}
+function isSingle(d) {
+  return !!(d && typeof d === 'object' && (d.values || d.v || d.mode !== undefined || TARGETS.some(t => d[t + 'Amt'] !== undefined)));
+}
+const nameFromFile = f => String(f || '').replace(/\s*\(\d+\)$/, '').replace(/^PS1CH0_preset_/i, '').replace(/_?\d{10,}$/, '').replace(/_+/g, ' ').trim();
+function upParse(d, fallback) {
+  const list = [];
+  if (!d || typeof d !== 'object') return list;
+  if (d.presets && typeof d.presets === 'object') {
+    Object.keys(d.presets).forEach(k => { const s = stdFrom(d.presets[k]); if (s) list.push([k, s]); });
+  } else if (isSingle(d)) {
+    const s = stdFrom(d);
+    if (s) {
+      const fn = nameFromFile(fallback);
+      const nm = d.name && String(d.name).trim();
+      const stale = nm && Array.from(el.preset.options).some(o => o.textContent === nm);
+      list.push([fn || (!stale && nm) || String(fallback || 'preset'), s]);
+    }
+  } else {
+    Object.keys(d).forEach(k => { if (d[k] && typeof d[k] === 'object') { const s = stdFrom(d[k]); if (s) list.push([k, s]); } });
+  }
+  return list;
+}
+function upSave() {
+  const n = el.upName.value.trim() || 'preset';
+  const s = stdFrom(readParams());
+  const text = JSON.stringify({app: 'PS1CH0', name: n, mode: s.mode, values: s.v, on: s.on}, null, 2);
+  const fname = 'PS1CH0_preset_' + n.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + '_' + Date.now() + '.json';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  lastMsg = 'PRESET SAVED - ' + fname + ' IN YOUR DOWNLOADS FOLDER';
+}
+function upApply(s) {
+  checkpoint(0);
+  const prevV = {};
+  TARGETS.forEach(t => { prevV[t] = +el[t + 'Amt'].value; });
+  const p = readParams();
+  p.mode = s.mode;
+  TARGETS.forEach(t => { p[t + 'Amt'] = String(s.v[t]); p[t + 'On'] = true; });
+  writeParams(p);
+  el.preset.value = '';
+  prevParams = readParams();
+  if (running) {
+    TARGETS.forEach(t => { if (prevV[t] > 0 || (jr[t] && jr[t].length) || (vj[t] && vj[t].n) || (t === 'spu' && spj.size)) healTarget(t, 1); });
+    sinceRisk = 0;
+    pulse(1);
+  }
+}
+function upReadFile(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => {
+      try { res(upParse(JSON.parse(r.result), file.name.replace(/\.[^.]+$/, ''))); }
+      catch (e) { res(null); }
+    };
+    r.onerror = () => res(null);
+    r.readAsText(file);
+  });
+}
+async function upImp(files) {
+  for (const f of files) {
+    const list = await upReadFile(f);
+    if (list && list.length) {
+      const nm = list[0][0];
+      upApply(list[0][1]);
+      el.upName.value = nm;
+      el.upName.title = nm;
+      el.upName.scrollLeft = 0;
+      lastMsg = 'PRESET LOADED - ' + nm;
+      return;
+    }
+  }
+  lastMsg = 'LOAD FAILED - NOT A PS1CH0 PRESET FILE';
+}
+el.btnUpSave.onclick = upSave;
+el.btnUpImp.onclick = () => el.upFile.click();
+el.upFile.onchange = () => { if (el.upFile.files.length) upImp(Array.from(el.upFile.files)); el.upFile.value = ''; };
+el.upName.addEventListener('keydown', e => { if (e.key === 'Enter') upSave(); });
+
+function togglePanel() { el.drawer.classList.toggle('closed'); }
+function openInfo() { el.info.classList.add('open'); }
+function closeInfo() { el.info.classList.remove('open'); }
+function toggleInfo() { el.info.classList.toggle('open'); }
+
+const HOT = {Digit4: restoreClean, Digit5: togglePanel, Digit6: toggleInfo, Digit7: undo};
+const PAD = {ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyZ: 0, KeyX: 8, KeyA: 1, KeyS: 9, KeyQ: 10, KeyW: 11, KeyE: 12, KeyR: 13, Enter: 3, NumpadEnter: 3, ShiftLeft: 2, ShiftRight: 2, KeyC: 14, KeyV: 15};
+const padHeld = new Map();
+const padSend = (i, v) => { try { gm.simulateInput(0, i, v); } catch (err) {} };
+const inPopup = e => !!(e.target && e.target.closest && e.target.closest('.ejs_popup_container'));
+function emuIndex(e) {
+  const c = emu && emu.controls && emu.controls[0];
+  if (!c) return -1;
+  for (let i = 0; i < 30; i++) {
+    const v = c[i] && c[i].value;
+    if (v === undefined || v === null || v === '' || v === 0) continue;
+    if (typeof v === 'number' ? v === e.keyCode : String(v).toLowerCase() === String(e.key).toLowerCase()) return i;
+  }
+  return -1;
+}
+function padIndex(e) {
+  const i = emuIndex(e);
+  if (i >= 0) return i < 16 ? i : undefined;
+  return emu && emu.controls && emu.controls[0] ? undefined : PAD[e.code];
+}
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && e.target.id === 'upName') return;
+  if (inPopup(e)) return;
+  if (e.code === 'Escape') { closeInfo(); return; }
+  const pi = running && gm && !el.info.classList.contains('open') ? padIndex(e) : undefined;
+  if (pi !== undefined) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!padHeld.has(e.code)) { padHeld.set(e.code, pi); padSend(pi, 1); }
+    return;
+  }
+  if (HOT[e.code] && emuIndex(e) < 0) { e.preventDefault(); if (!e.repeat) HOT[e.code](); }
+}, true);
+window.addEventListener('keyup', e => {
+  if (!padHeld.has(e.code)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  padSend(padHeld.get(e.code), 0);
+  padHeld.delete(e.code);
+}, true);
+window.addEventListener('blur', () => { padHeld.forEach(i => padSend(i, 0)); padHeld.clear(); });
+
+document.addEventListener('click', e => { if (e.target.matches('.cmd,.tb')) e.target.blur(); });
+document.addEventListener('change', e => { if (e.target.matches('select,input[type=range],input[type=checkbox]')) e.target.blur(); });
+
+const loadScript = src => new Promise((res, rej) => {
+  const s = document.createElement('script');
+  s.src = src; s.onload = res; s.onerror = rej;
+  document.head.appendChild(s);
+});
+async function fixMp4(blob, secs, mode) {
+  const B = 'https://cdn.jsdelivr.net/npm/';
+  if (!window.FFmpegWASM) await loadScript(B + '@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');
+  if (!window.FFmpegUtil) await loadScript(B + '@ffmpeg/util@0.12.1/dist/umd/index.js');
+  const {FFmpeg} = FFmpegWASM, {toBlobURL, fetchFile} = FFmpegUtil;
+  const ff = new FFmpeg(), core = B + '@ffmpeg/core@0.12.6/dist/umd';
+  ff.on('progress', ({time}) => {
+    const p = clamp(time / 1e6 / secs, 0, 1);
+    if (isFinite(p)) lastMsg = 'ENCODING MP4 - ' + Math.round(p * 100) + '% - keep this tab open';
+  });
+  await ff.load({
+    coreURL: await toBlobURL(core + '/ffmpeg-core.js', 'text/javascript'),
+    wasmURL: await toBlobURL(core + '/ffmpeg-core.wasm', 'application/wasm'),
+    classWorkerURL: await toBlobURL(B + '@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript')
+  });
+  await ff.writeFile('in.bin', await fetchFile(blob));
+  if (mode === 2) await ff.exec(['-fflags', '+genpts+igndts', '-i', 'in.bin', '-vf', 'fps=30,scale=640:480:flags=bicubic,setsar=1,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'main', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', '-crf', '28', '-r', '30', '-fps_mode', 'cfr', '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-ac', '2', '-movflags', '+faststart', 'out.mp4']);
+  else if (mode === 1) await ff.exec([
+    '-fflags', '+genpts+igndts',
+    '-i', 'in.bin',
+    '-vf', 'fps=30,scale=960:720:flags=bicubic,setsar=1,format=yuv420p',
+    '-c:v', 'libx264', '-profile:v', 'main', '-level', '4.0', '-pix_fmt', 'yuv420p',
+    '-preset', 'ultrafast', '-crf', '26', '-g', '60', '-r', '30', '-fps_mode', 'cfr',
+    '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2',
+    '-af', 'aresample=async=1:first_pts=0',
+    '-movflags', '+faststart',
+    'out.mp4'
+  ]);
+  else await ff.exec([
+    '-fflags', '+genpts+igndts',
+    '-i', 'in.bin',
+    '-vf', 'fps=30,scale=1440:1080:flags=bicubic,setsar=1,format=yuv420p',
+    '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p',
+    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+    '-preset', 'ultrafast', '-crf', '23', '-g', '60', '-r', '30', '-fps_mode', 'cfr',
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2',
+    '-af', 'aresample=async=1:first_pts=0',
+    '-movflags', '+faststart',
+    'out.mp4'
+  ]);
+  const d = await ff.readFile('out.mp4');
+  try { ff.terminate(); } catch (e) {}
+  return new Blob([d.buffer], {type: 'video/mp4'});
+}
+let wc = null, aTap = null;
+function wcEncA(w, l, r, n) {
+  const buf = new Float32Array(n * 2);
+  buf.set(l, 0);
+  buf.set(r, n);
+  const ad = new AudioData({format: 'f32-planar', sampleRate: w.sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(w.samples / w.sr * 1e6), data: buf});
+  w.samples += n;
+  try { w.ae.encode(ad); } catch (err) {}
+  ad.close();
+}
+function wcPadA(w, target) {
+  if (!w.ae) return;
+  while (w.samples < target) {
+    const n = Math.min(4096, target - w.samples), z = new Float32Array(n);
+    wcEncA(w, z, z, n);
+  }
+}
+function wcAudio(e) {
+  if (!wc || !wc.ae) return;
+  const l = e.inputBuffer.getChannelData(0), r = e.inputBuffer.getChannelData(1), n = l.length;
+  const want = Math.round((performance.now() - wc.t0) / 1000 * wc.sr) - n;
+  if (want - wc.samples > 4096) wcPadA(wc, want);
+  wcEncA(wc, l, r, n);
+}
+function wcCatch(w, force) {
+  const idx = Math.floor((performance.now() - w.t0) / (1000 / 30));
+  let k = 0;
+  while (w.n <= idx && (force || k < 6)) {
+    const f = new VideoFrame(rc, {timestamp: Math.round(w.n * 1e6 / 30), duration: Math.round(1e6 / 30)});
+    w.ve.encode(f, {keyFrame: w.n % 30 === 0});
+    f.close();
+    w.n++; k++;
+  }
+}
+function wcFrame() {
+  if (!wc || wc.ve.encodeQueueSize > 10) return;
+  wcCatch(wc, false);
+}
+async function startRecWC() {
+  if (wc || rec) return true;
+  if (!window.VideoEncoder || !window.AudioEncoder || !window.VideoFrame || !emu || !emu.canvas || !emu.canvas.width) return false;
+  try {
+    if (!window.Mp4Muxer) await loadScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js');
+    if (emu.canvas.width !== W || emu.canvas.height !== H) sizeAll(emu.canvas.width, emu.canvas.height);
+    rc.width = 1440; rc.height = 1080;
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = 'high';
+    const vcfg = {codec: 'avc1.640028', width: 1440, height: 1080, bitrate: 8000000, framerate: 30, latencyMode: 'realtime', avc: {format: 'avc'}};
+    if (!(await VideoEncoder.isConfigSupported(vcfg)).supported) return false;
+    if (aCtx && aCtx.state !== 'running') aCtx.resume().catch(() => {});
+    const sr = aCtx ? aCtx.sampleRate : 0;
+    const acfg = {codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: 2, bitrate: 192000};
+    const useA = sr > 0 && (await AudioEncoder.isConfigSupported(acfg)).supported;
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    const opts = {target, video: {codec: 'avc', width: 1440, height: 1080}, fastStart: 'in-memory', firstTimestampBehavior: 'offset'};
+    if (useA) opts.audio = {codec: 'aac', sampleRate: sr, numberOfChannels: 2};
+    const muxer = new Mp4Muxer.Muxer(opts);
+    const ve = new VideoEncoder({output: (c, m) => muxer.addVideoChunk(c, m), error: e => { lastMsg = 'VIDEO ENCODER ERROR: ' + e.message; }});
+    ve.configure(vcfg);
+    let ae = null;
+    if (useA) {
+      ae = new AudioEncoder({output: (c, m) => muxer.addAudioChunk(c, m), error: e => { lastMsg = 'AUDIO ENCODER ERROR: ' + e.message; }});
+      ae.configure(acfg);
+    }
+    rctx.fillStyle = '#000';
+    rctx.fillRect(0, 0, rc.width, rc.height);
+    wc = {muxer, target, ve, ae, sr, samples: 0, n: 0, t0: performance.now()};
+    el.btnRec.disabled = true;
+    el.btnStop.disabled = false;
+    lastMsg = useA ? 'RECORDING MP4 VIDEO + AUDIO' : 'RECORDING MP4 VIDEO ONLY - NO AUDIO';
+    return true;
+  } catch (e) { wc = null; return false; }
+}
+async function stopRecWC() {
+  const w = wc;
+  wc = null;
+  el.btnStop.disabled = true;
+  lastMsg = 'FINISHING MP4...';
+  try {
+    wcCatch(w, true);
+    wcPadA(w, Math.round((performance.now() - w.t0) / 1000 * w.sr));
+    await w.ve.flush();
+    if (w.ae) await w.ae.flush();
+    w.muxer.finalize();
+    const blob = new Blob([w.target.buffer], {type: 'video/mp4'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'PS1CH0_video_' + Date.now() + '.mp4';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    lastMsg = 'REC SAVED - VIDEO ' + (w.n / 30).toFixed(1) + 's - AUDIO ' + (w.ae ? (w.samples / w.sr).toFixed(1) + 's' : 'NONE') + ' - MP4 1440x1080 30fps';
+  } catch (e) { lastMsg = 'REC FINISH FAILED: ' + ((e && e.message) || e); }
+  el.btnRec.disabled = false;
+}
+function startRec() {
+  cropT = -1; cropB = -1; cropN = 0;
+  startRecWC().then(ok => { if (!ok) startRecRaw(); });
+}
+function startRecRaw() {
+  if (rec || !emu || !emu.canvas || !emu.canvas.width || !window.MediaRecorder) { lastMsg = 'RECORDING UNAVAILABLE'; return; }
+  if (emu.canvas.width !== W || emu.canvas.height !== H) sizeAll(emu.canvas.width, emu.canvas.height);
+  rc.width = 1440; rc.height = 1080;
+  rctx.imageSmoothingEnabled = true;
+  rctx.imageSmoothingQuality = 'high';
+  const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4',
+                 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mt = types.find(t => MediaRecorder.isTypeSupported(t));
+  if (!mt) { lastMsg = 'RECORDING NOT SUPPORTED IN THIS BROWSER'; return; }
+  if (aCtx && aCtx.state !== 'running') aCtx.resume().catch(() => {});
+  const hasAudio = !!aDest;
+  try {
+    const tracks = [...rc.captureStream(60).getVideoTracks(), ...(aDest ? aDest.stream.getAudioTracks() : [])];
+    rec = new MediaRecorder(new MediaStream(tracks), hasAudio ? {mimeType: mt, videoBitsPerSecond: 8000000, audioBitsPerSecond: 192000} : {mimeType: mt, videoBitsPerSecond: 8000000});
+  } catch (e) { rec = null; lastMsg = 'REC FAILED'; return; }
+  rctx.fillStyle = '#000';
+  rctx.fillRect(0, 0, rc.width, rc.height);
+  recChunks = [];
+  const t0 = performance.now();
+  rec.ondataavailable = ev => { if (ev.data.size) recChunks.push(ev.data); };
+  rec.onstop = async () => {
+    rec = null;
+    el.btnStop.disabled = true;
+    const secs = Math.max(1, (performance.now() - t0) / 1000);
+    let blob = new Blob(recChunks, {type: mt.split(';')[0]});
+    let ext = mt.includes('webm') ? 'webm' : 'mp4';
+    lastMsg = 'ENCODING MP4 - PLEASE WAIT (keep this tab open)';
+    let msg;
+    try { blob = await fixMp4(blob, secs, 0); ext = 'mp4'; msg = 'REC SAVED - FULL 1440x1080 MP4'; }
+    catch (e1) {
+      try { blob = await fixMp4(blob, secs, 1); ext = 'mp4'; msg = 'REC SAVED - LIGHT 960x720 MP4 (full failed: ' + ((e1 && e1.message) || e1) + ')'; }
+      catch (e2) {
+        try { blob = await fixMp4(blob, secs, 2); ext = 'mp4'; msg = 'REC SAVED - HEADER FIX ONLY (light failed: ' + ((e2 && e2.message) || e2) + ')'; }
+        catch (e3) { msg = 'ENCODE FAILED (' + ((e3 && e3.message) || e3) + ') - FILE HAS NO DURATION'; }
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'PS1CH0_video_' + Date.now() + '.' + ext;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    el.btnRec.disabled = false;
+    lastMsg = msg;
+  };
+  rec.start(500);
+  el.btnRec.disabled = true;
+  el.btnStop.disabled = false;
+  lastMsg = hasAudio ? 'RECORDING VIDEO + AUDIO' : 'RECORDING VIDEO ONLY - NO AUDIO GRAPH YET';
+}
+function stopRec() {
+  if (wc) { stopRecWC(); return; }
+  if (rec && rec.state !== 'inactive') rec.stop();
+}
+function snapshot() {
+  if (!running || !emu || !emu.canvas) { lastMsg = 'NO FRAME'; return; }
+  snapReq = true;
+  lastMsg = 'SNAP REQUESTED';
+}
+function savePng(s) {
+  const t = mk();
+  t.height = (s.height || 240) * 4;
+  t.width = Math.round(t.height * 4 / 3);
+  const c = t.getContext('2d');
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, t.width, t.height);
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(s, 0, 0, t.width, t.height);
+  t.toBlob(b => {
+    if (!b) { lastMsg = 'SNAP FAILED'; return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'PS1CH0_snapshot_' + Date.now() + '.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    lastMsg = 'SNAP SAVED (4:3)';
+  }, 'image/png');
+}
+
+const pickFile = () => el.romInput.click();
+el.btnLoad2.onclick = pickFile;
+el.romInput.onchange = () => { if (el.romInput.files[0]) loadFile(el.romInput.files[0]); el.romInput.value = ''; };
+el.btnInfo.onclick = openInfo;
+el.btnCloseInfo.onclick = closeInfo;
+el.info.addEventListener('click', e => { if (e.target === el.info) closeInfo(); });
+el.btnPanel.onclick = togglePanel;
+el.btnRestore.onclick = restoreClean;
+el.btnRec.onclick = startRec;
+el.btnStop.onclick = stopRec;
+el.btnSnap.onclick = snapshot;
+el.btnReset.onclick = hardReset;
+const lastVal = {}, lastFire = {}, healAcc = {};
+const touched = new Set();
+setInterval(() => {
+  if (!running) return;
+  for (const t in healAcc) {
+    const f = healAcc[t];
+    delete healAcc[t];
+    healTarget(t, f);
+  }
+  TARGETS.forEach(t => {
+    if (+el[t + 'Amt'].value > 0) return;
+    const left = (jr[t] && jr[t].length) || (vj[t] && vj[t].n) || (t === 'spu' && spj.size) || touched.has(t);
+    if (left) { touched.delete(t); healTarget(t, 1); }
+  });
+}, 80);
+TARGETS.forEach(t => {
+  lastVal[t] = +el[t + 'Amt'].value;
+  lastFire[t] = 0;
+  el[t + 'Amt'].addEventListener('input', () => {
+    el[t + 'On'].checked = true;
+    seen[t] = el[t + 'Amt'].value;
+    if (enforce) enforce.want[t] = true;
+    const v = +el[t + 'Amt'].value, pv = lastVal[t], d = Math.abs(v - pv);
+    lastVal[t] = v;
+    if (v < pv && pv > 0) healAcc[t] = 1 - (1 - (healAcc[t] || 0)) * (v / pv);
+    const now = performance.now();
+    if (running && v > pv && now - lastFire[t] > (link.ok ? 25 : 120)) {
+      lastFire[t] = now;
+      const hits = link.ok ? 1 + Math.min(2, Math.floor(d / 6)) : 1;
+      for (let i = 0; i < hits; i++) pulse(1 + Math.min(1.5, d / 15), t + 'On');
+    }
+  });
+  el[t + 'Amt'].addEventListener('change', () => {
+    el[t + 'On'].checked = true;
+    seen[t] = el[t + 'Amt'].value;
+    if (enforce) enforce.want[t] = true;
+  });
+});
+['fxTear','fxSmear','fxBlock','fxRgb','fxBleed','fxShake','fxFlicker','fxInvert','fxPix','fxGhost','fxSlice','fxScan'].forEach(id => {
+  el[id].addEventListener('change', () => { if (el[id].checked) el.fxLayer.checked = true; });
+});
+function audOn() {
+  el.audEnable.checked = true;
+  if (+el.audInt.value === 0) { el.audInt.value = 50; el.audInt.nextElementSibling.textContent = '50'; }
+  routeAudio();
+}
+el.audEnable.addEventListener('change', routeAudio);
+el.audMode.addEventListener('change', () => { if (el.audMode.value) audOn(); else routeAudio(); });
+el.vol.addEventListener('input', () => { if (aVol) aVol.gain.value = el.vol.value / 100; });
+
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; el.drop.classList.add('show'); });
+window.addEventListener('dragleave', e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; el.drop.classList.remove('show'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  dragDepth = 0;
+  el.drop.classList.remove('show');
+  const files = Array.from(e.dataTransfer.files);
+  if (!files.length) return;
+  const json = files.filter(f => /\.json$/i.test(f.name));
+  if (json.length) { upImp(json); return; }
+  loadFile(files[0]);
+});
+
+setInterval(() => {
+  fps = fpsCount * 4;
+  fpsCount = 0;
+  const guard = !running ? 'IDLE' : snap ? 'ARMED' : 'WARMING';
+  el.statusBar.textContent = '> ' + (romName || 'NO DISC') + ' - ' + fps + ' FPS - GUARD ' + guard + ' - RESTORES ' + rollbacks + ' - AUDIO ' + (aCtx ? aCtx.state.toUpperCase() : 'NONE') + ' - ' + lastMsg;
+}, 250);
+
+const discDB = () => new Promise((res, rej) => {
+  const r = indexedDB.open('ps1cho', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('disc');
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function stashDisc(file, resume) {
+  const db = await discDB();
+  await new Promise((res, rej) => {
+    const tx = db.transaction('disc', 'readwrite');
+    tx.objectStore('disc').put({name: file.name, blob: file, resume: !!resume}, 'next');
+    tx.oncomplete = res;
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  });
+  db.close();
+}
+async function pendingDisc() {
+  try {
+    const db = await discDB();
+    const item = await new Promise((res, rej) => {
+      const tx = db.transaction('disc', 'readwrite'), s = tx.objectStore('disc'), g = s.get('next');
+      g.onsuccess = () => { s.delete('next'); };
+      tx.oncomplete = () => res(g.result);
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+    if (item) wantResume = !!item.resume;
+    return item ? new File([item.blob], item.name) : null;
+  } catch (e) { return null; }
+}
+async function swapDisc(file) {
+  if (rec || wc) { lastMsg = 'STOP RECORDING BEFORE SWITCHING DISC'; return; }
+  lastMsg = 'SWITCHING DISC - RELOADING...';
+  try { await stashDisc(file); }
+  catch (e) { lastMsg = 'BROWSER STORAGE BLOCKED - RELOAD THE PAGE MANUALLY'; return; }
+  location.reload();
+}
+pendingDisc().then(f => {
+  if (!f) return;
+  loadFile(f);
+  if (wantResume) getResume(f.name).then(s => { resumeState = s; });
+});
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
